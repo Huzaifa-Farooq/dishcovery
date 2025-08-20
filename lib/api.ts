@@ -1,0 +1,29 @@
+import axios from "axios";
+import { RecipeDetail, PaginatedRecipes, RecipeFilters } from "../types/recipe";
+
+const api = axios.create({ baseURL: "http://localhost:8000/api/v1/recipes", headers: { "Content-Type": "application/json", }, });
+
+export const listRecipes = async (skip = 0, limit = 10): Promise<PaginatedRecipes> => { 
+  const { data } = await api.get<PaginatedRecipes>("/list", { params: { skip, limit }, }); 
+  return data; 
+};
+
+export const filterRecipes = async (
+  filters: RecipeFilters,
+  skip = 0,
+  limit = 10
+): Promise<PaginatedRecipes> => {
+  const { data } = await api.get<PaginatedRecipes>("/search", {
+    params: {
+      skip,
+      limit,
+      ...filters,
+    },
+  });
+
+  return data;
+};
+
+export const getRegions = async (): Promise<string[]> => { const { data } = await api.get<string[]>("/regions"); return data; };
+export const getdietrayStyles = async (): Promise<string[]> => { const { data } = await api.get<string[]>("/dietry_styles"); return data; };
+export const getCountries = async (region?: string): Promise<string[]> => { const { data } = await api.get<string[]>("/countries", { params: { region }, }); return data; };
