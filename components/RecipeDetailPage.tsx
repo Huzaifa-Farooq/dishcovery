@@ -53,6 +53,16 @@ interface RecipeDetailProps {
 }
 
 export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
+    const scrollToRow = (index: number) => {
+        console.log('clicked');
+        const element = document.getElementById(`ingredient-${index}`);
+        if (element) {
+            element.classList.add("highlight-row");
+            element.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => element.classList.remove("highlight-row"), 1000);
+        }
+      };
+
     return (
         <div className="h-screen flex flex-col">
             <div>
@@ -65,7 +75,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                     <div className="relative w-full lg:w-1/2 h-[350px] lg:h-auto aspect-[4/3]">
                         <Image
                             isBlurred
-                            src={recipe.primary_image?.replace(/\/f_auto.*\/v1\//, "/v1/") || "/placeholder.jpg"}
+                            src={recipe.primary_image?.replace(/\/f_auto.*\/v1\//, "/v1/") || ""}
                             alt={recipe.title}
                             className="w-full h-full object-cover rounded-2xl"
                         />
@@ -151,7 +161,9 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                         <CardBody>
                             <div className="grid md:grid-cols-5 gap-4">
                                 {recipe.ingredients.map((ing: any, i: number) => (
-                                    <IngredientCard key={i} ingredient={ing} index={i} />
+                                    <div onClick={() => scrollToRow(i)} className="cursor-pointer">
+                                        <IngredientCard key={i} ingredient={ing} index={i} />
+                                    </div>
                                 ))}
                             </div>
                             {/* <hr className="my-4 border-gray-200" /> */}
@@ -161,10 +173,15 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                     {/* Full Tabular View */}
                     <Card className="m-6">
                         <CardBody className="overflow-x-auto">
-                            <Accordion variant="shadow" itemClasses={{
-                                title: "cursor-pointer"
-                            }}>
+                            <Accordion 
+                                variant="shadow" 
+                                defaultExpandedKeys={["0"]}
+                                itemClasses={{
+                                    title: "cursor-pointer"
+                                    }}
+                            >
                                 <AccordionItem
+                                    key={0}
                                     title={"Ingredients Details"}
                                     subtitle={`${recipe.ingredients.length} ingredients`}
                                 >

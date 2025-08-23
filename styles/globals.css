@@ -1,3 +1,8 @@
 @import "tailwindcss";
 
+.highlight-row {
+    @apply bg-gray-300 transition-colors duration-500;
+}
+
 @config "../tailwind.config.js"
+

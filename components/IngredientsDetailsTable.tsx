@@ -53,7 +53,7 @@ export default function IngredientsTable({ ingredients }: IngredientsTableProps)
         </TableHeader>
         <TableBody emptyContent={"No rows to display."}>
           {filteredData.map((ing, i) => (
-            <TableRow key={i}>
+            <TableRow key={i} id={`ingredient-${i}`}>
               <TableCell>{ing["Ingredient Name"]}</TableCell>
               <TableCell>{ing.Quantity || "-"}</TableCell>
               <TableCell>{ing.Unit || "-"}</TableCell>
