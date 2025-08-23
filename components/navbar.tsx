@@ -23,6 +23,8 @@ import {
   SearchIcon,
   HeartFilledIcon
 } from "@/components/icons";
+import { Utensils } from "lucide-react"; // dish/food icon
+
 
 export const Navbar = () => {
   const searchInput = (
@@ -51,8 +53,8 @@ export const Navbar = () => {
       <NavbarContent className="basis-1/5 sm:basis-full" justify="start">
         <NavbarBrand as="li" className="gap-3 max-w-fit">
           <NextLink className="flex justify-start items-center gap-1" href="/">
-            <Logo />
-            <p className="font-bold text-inherit">ACME</p>
+            <Utensils className="w-6 h-6 text-primary" />
+            <p className="font-bold text-inherit">Dishcovery</p>
           </NextLink>
         </NavbarBrand>
         <ul className="hidden lg:flex gap-4 justify-start ml-2">
@@ -94,7 +96,6 @@ export const Navbar = () => {
       </NavbarContent>
 
       <NavbarMenu>
-        {searchInput}
         <div className="mx-4 mt-2 flex flex-col gap-2">
           {siteConfig.navMenuItems.map((item, index) => (
             <NavbarMenuItem key={`${item}-${index}`}>

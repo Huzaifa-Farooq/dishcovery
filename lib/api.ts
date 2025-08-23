@@ -27,3 +27,7 @@ export const filterRecipes = async (
 export const getRegions = async (): Promise<string[]> => { const { data } = await api.get<string[]>("/regions"); return data; };
 export const getdietrayStyles = async (): Promise<string[]> => { const { data } = await api.get<string[]>("/dietry_styles"); return data; };
 export const getCountries = async (region?: string): Promise<string[]> => { const { data } = await api.get<string[]>("/countries", { params: { region }, }); return data; };
+export const getRecipe = async (id: number): Promise<RecipeDetail> => {
+  const { data } = await api.get<RecipeDetail>(`/byId/${id}`);
+  return data;
+};
