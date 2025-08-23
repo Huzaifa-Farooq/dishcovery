@@ -75,4 +75,6 @@ export interface RecipeFilters {
   max_fat?: number;
   min_carb?: number;
   max_carb?: number;
+  sort_by?: string;
+  descending?: boolean
 };

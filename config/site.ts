@@ -10,7 +10,7 @@ export const siteConfig = {
     },
     {
       label: "Search",
-      href: "#search",
+      href: "/#search",
     },
     {
       label: "All",

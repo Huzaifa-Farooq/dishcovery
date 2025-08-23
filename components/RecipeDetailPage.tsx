@@ -14,6 +14,7 @@ import IngredientsTable from "./IngredientsDetailsTable";
 import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@heroui/react";
 import { Accordion, AccordionItem } from "@heroui/react";
 import { Breadcrumbs, BreadcrumbItem } from "@heroui/breadcrumbs";
+import { Clock, Users } from "lucide-react";
 
 
 import { Button } from "@heroui/button";
@@ -54,41 +55,29 @@ interface RecipeDetailProps {
 export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
     return (
         <div className="h-screen flex flex-col">
-            {/* Tabs Navigation */}
-            <Tabs
-                aria-label="Recipe Sections"
-                variant="solid"
-                color="primary"
-                fullWidth
-                className="shadow-md"
-            >
-                {/* Overview */}
-                <Tab
-                    key="overview"
-                    title={
-                        <span className="flex items-center gap-2">
-                            <Info size={16} /> Overview
-                        </span>
-                    }
+            <div>
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="p-6 flex flex-col lg:flex-row gap-6"
                 >
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="p-6 space-y-6"
-                    >
-                        <div className="relative overflow-hidden shadow-md">
-                            <Image
-                                src={recipe.primary_image?.replace(/\/f_auto.*\/v1\//, "/v1/") || "/placeholder.jpg"}
-                                alt={recipe.title}
-                                className="w-full h-[350px] object-cover"
-                            />
-                            <div className="z-10 absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white">
-                                <h1 className="text-3xl font-bold">{recipe.title}</h1>
-                                <p className="opacity-90 mt-2">{recipe.description}</p>
-                            </div>
+                    {/* Left Column - Image */}
+                    <div className="relative w-full lg:w-1/2 h-[350px] lg:h-auto aspect-[4/3]">
+                        <Image
+                            isBlurred
+                            src={recipe.primary_image?.replace(/\/f_auto.*\/v1\//, "/v1/") || "/placeholder.jpg"}
+                            alt={recipe.title}
+                            className="w-full h-full object-cover rounded-2xl"
+                        />
+                        <div className="z-10 absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white rounded-2xl">
+                            <h1 className="text-3xl font-bold">{recipe.title}</h1>
+                            {/* <p className="opacity-90 mt-2">{recipe.description}</p> */}
                         </div>
+                    </div>
 
-                        <div className="flex flex-wrap gap-3">
+                    {/* Right Column - Profile / Details */}
+                    <div className="flex-1 flex flex-col gap-6">
+                        <div className="m-6 gap-4 flex flex-col">
                             <Breadcrumbs>
                                 <BreadcrumbItem>{recipe.cuisine_group}</BreadcrumbItem>
                                 <BreadcrumbItem>{recipe.region}</BreadcrumbItem>
@@ -97,10 +86,54 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                             {recipe.dietary_style && (
                                 <Chip color="success">{recipe.dietary_style}</Chip>
                             )}
+
+                            <div className="grid grid-cols-2 gap-3 text-gray-600 text-sm mt-4 max-w-sm">
+                                {recipe.preparation_time && (
+                                    <span className="flex items-center gap-1">
+                                        <Clock className="w-4 h-4" />
+                                        Prep: {recipe.preparation_time} min
+                                    </span>
+                                )}
+                                {recipe.cooking_time && (
+                                    <span className="flex items-center gap-1">
+                                        <Clock className="w-4 h-4" />
+                                        Cook: {recipe.cooking_time} min
+                                    </span>
+                                )}
+                                {recipe.servings && (
+                                    <span className="flex items-center gap-1">
+                                        <Users className="w-4 h-4" />
+                                        Servings: {recipe.servings}
+                                    </span>
+                                )}
+                            </div>
                         </div>
+                        {/* Nutrition & other details */}
                         <NutritionOverview {...recipe} />
-                    </motion.div>
-                </Tab>
+
+                    </div>
+                </motion.div>
+            </div>
+
+            {/* Tabs Navigation */}
+            <Tabs
+                // isVertical
+                aria-label="Recipe Sections"
+                variant="underlined"
+                color="primary"
+                // fullWidth
+                className="shadow-md"
+            >
+                {/* Overview */}
+                {/* <Tab
+                    key="overview"
+                    title={
+                        <span className="flex items-center gap-2">
+                            <Info size={16} /> Overview
+                        </span>
+                    }
+                >
+                </Tab> */}
 
                 {/* Ingredients */}
                 <Tab
@@ -128,7 +161,9 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                     {/* Full Tabular View */}
                     <Card className="m-6">
                         <CardBody className="overflow-x-auto">
-                            <Accordion>
+                            <Accordion variant="shadow" itemClasses={{
+                                title: "cursor-pointer"
+                            }}>
                                 <AccordionItem
                                     title={"Ingredients Details"}
                                     subtitle={`${recipe.ingredients.length} ingredients`}
@@ -176,7 +211,9 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                         <CardHeader>Temporal Process</CardHeader>
                         <CardBody>
                             {recipe.temporal_process && recipe.temporal_process.length > 0 ? (
-                                <Accordion variant="splitted" selectionMode="multiple">
+                                <Accordion itemClasses={{
+                                    title: "cursor-pointer"
+                                }} variant="splitted" selectionMode="multiple">
                                     {(
                                         Object.entries(
                                             recipe.temporal_process.reduce((acc: Record<string, any[]>, step: any) => {
@@ -271,6 +308,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                             {cleanImageUrls(recipe.other_images)?.map((img, i) => (
 
                                 <Image
+                                    isBlurred
                                     key={i}
                                     src={img}
                                     alt={`Recipe image ${i + 1}`}

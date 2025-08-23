@@ -14,6 +14,7 @@ interface SearchResultsProps {
     pageSize?: number;
 }
 
+
 export const SearchResults = ({ filters, pageSize = 10 }: SearchResultsProps) => {
     const [recipes, setRecipes] = useState<PaginatedRecipes | null>(null);
     const [page, setPage] = useState<number>(1);

@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { RecipeDetail } from "@/types/recipe";
 import { Link } from "@heroui/link";
 import { BreadcrumbItem, Breadcrumbs } from "@heroui/breadcrumbs";
+import { Image } from "@heroui/image";
 
 
 interface RecipeCardProps {
@@ -14,21 +15,24 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
         <Card
             key={recipe.id}
             shadow="sm"
-            className="rounded-2xl overflow-hidden hover:shadow-lg transition-all max-w-xs"
+            className="rounded-2xl overflow-hidden transition-all max-w-xs shadow-lg hover:shadow-xl"
         >
             {/* Image */}
             <Link color="foreground" href={"/recipe/" + recipe.id}>
-                {recipe.primary_image ? (
-                    <img
-                        src={recipe.primary_image}
-                        alt={recipe.title}
-                        className="w-full h-48 object-cover"
-                    />
-                ) : (
-                    <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
-                        No Image
-                    </div>
-                )}
+                <div className="relative w-full h-48 overflow-hidden shadow-sm hover:shadow-md transition-all">
+                    {recipe.primary_image ? (
+                        <Image
+                            isZoomed
+                            isBlurred
+                            src={recipe.primary_image}
+                            alt={recipe.title}
+                        />
+                    ) : (
+                        <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500 rounded-2xl">
+                            No Image
+                        </div>
+                    )}
+                </div>
             </Link>
 
             {/* Card Content */}
