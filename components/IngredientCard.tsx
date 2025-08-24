@@ -64,14 +64,14 @@ export const IngredientCard: React.FC<IngredientCardProps> = ({
     .join(" ");
 
   return (
-    <div className="flex items-center p-3 rounded-xl shadow-sm border hover:shadow-md transition-all bg-white">
+    <div className="flex items-center p-3 rounded-xl shadow-sm border hover:shadow-md transition-all">
       <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-primary/10 text-primary mr-3">
         {getIngredientIcon(name)}
       </div>
       <div className="flex flex-col">
-        <span className="font-medium text-sm text-gray-800">{name}</span>
+        <span className="font-medium text-sm">{name}</span>
         {details && (
-          <span className="text-xs text-gray-500">{details}</span>
+          <span className="text-xs">{details}</span>
         )}
       </div>
     </div>

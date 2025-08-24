@@ -1,8 +1,8 @@
 export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
-  name: "Next.js + HeroUI",
-  description: "Make beautiful websites regardless of your design experience.",
+  name: "Dishcovery",
+  description: "Discover flavors from every corner of the world.",
   navItems: [
     {
       label: "Home",
@@ -13,7 +13,7 @@ export const siteConfig = {
       href: "/#search",
     },
     {
-      label: "All",
+      label: "All Recipes",
       href: "/recipe/all",
     },
   ],
@@ -27,15 +27,11 @@ export const siteConfig = {
       href: "/#search",
     },
     {
-      label: "All",
+      label: "All Recipes",
       href: "/recipe/all",
     },
   ],
   links: {
     github: "https://github.com/Huzaifa-Farooq/",
-    twitter: "https://twitter.com/hero_ui",
-    docs: "https://heroui.com",
-    discord: "https://discord.gg/9b6yyZKmH4",
-    sponsor: "https://patreon.com/jrgarciadev",
   },
 };
