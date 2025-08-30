@@ -1,5 +1,5 @@
 import axios from "axios";
-import { RecipeDetail, PaginatedRecipes, RecipeFilters } from "../types/recipe";
+import { RecipeDetail, PaginatedRecipes, RecipeFilters, FiltersMetadata } from "../types/recipe";
 
 const api = axios.create({ baseURL: "http://localhost:8000/api/v1/recipes", headers: { "Content-Type": "application/json", }, });
 
@@ -28,6 +28,12 @@ export const getRegions = async (): Promise<string[]> => { const { data } = awai
 export const getdietrayStyles = async (): Promise<string[]> => { const { data } = await api.get<string[]>("/dietry_styles"); return data; };
 export const getCountries = async (region?: string): Promise<string[]> => { const { data } = await api.get<string[]>("/countries", { params: { region }, }); return data; };
 export const getRecipe = async (id: number): Promise<RecipeDetail> => {
-  const { data } = await api.get<RecipeDetail>(`/byId/${id}`);
+  const { data } = await api.get<RecipeDetail>(`/by_id/${id}`);
   return data;
 };
+
+export const getFiltersMetadata = async (): Promise<FiltersMetadata> => {
+  const { data } = await api.get<FiltersMetadata>(`/filters_metadata`);
+  return data;
+};
+

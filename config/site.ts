@@ -10,7 +10,7 @@ export const siteConfig = {
     },
     {
       label: "Search",
-      href: "/#search",
+      href: "/recipe/search#search",
     },
     {
       label: "All Recipes",
@@ -24,7 +24,7 @@ export const siteConfig = {
     },
     {
       label: "Search",
-      href: "/#search",
+      href: "/recipe/search#search",
     },
     {
       label: "All Recipes",

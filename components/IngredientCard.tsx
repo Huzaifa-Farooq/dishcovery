@@ -54,11 +54,11 @@ export const IngredientCard: React.FC<IngredientCardProps> = ({
   ingredient,
   index,
 }) => {
-  const name = ingredient["Ingredient Name"] || `Ingredient ${index + 1}`;
+  const name = ingredient.ingredient || `Ingredient ${index + 1}`;
   const details = [
-    ingredient.Quantity,
-    ingredient.Unit,
-    ingredient.State ? `• ${ingredient.State}` : "",
+    ingredient.quantity,
+    ingredient.unit,
+    ingredient.state ? `• ${ingredient.state}` : "",
   ]
     .filter(Boolean)
     .join(" ");

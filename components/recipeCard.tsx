@@ -18,7 +18,7 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
             className="rounded-2xl overflow-hidden transition-all max-w-xs shadow-lg hover:shadow-xl"
         >
             {/* Image */}
-            <Link color="foreground" href={"/recipe/" + recipe.id}>
+            <Link color="foreground" href={`/recipe/${recipe.id}`}>
                 <div className="relative w-full h-48 overflow-hidden shadow-sm hover:shadow-md transition-all">
                     {recipe.primary_image ? (
                         <Image

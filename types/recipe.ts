@@ -1,27 +1,24 @@
 export interface Ingredient {
-  ["Ingredient Name"]: string;
-  Quantity?: string;
-  Unit?: string;
-  State?: string;
-  ["Energy (kcal)"]?: string;
-  Carbohydrates?: string;
-  ["Protein (g)"]?: string;
-  ["Total Lipid (Fat) (g)"]?: string;
+  ingredient: string;
+  quantity?: string | null;
+  unit?: string | null;
+  state?: string | null;
+  energy_kcal?: number | null;
+  carbohydrates?: number | null;
+  protein_g?: number | null;
+  total_lipid_fat_g?: number | null;
 };
-
 
 export interface TemporalProcess {
-  Stage?: string,
-  ["Process Number"]?: string,
-  Description?: string
+  stage: string;
+  process_number: number;
+  description: string;
 };
-
 
 export interface Nutrient {
-  Nutrient: string;
-  Quantity: string;
+  nutrient: string;
+  quantity?: number | null;
 };
-
 
 export interface RecipeDetail {
   id: number;
@@ -62,10 +59,10 @@ export interface PaginatedRecipes {
 };
 
 export interface RecipeFilters {
-  country?: string;
-  region?: string;
+  cuisine_group?: string;
+  cuisine_subregion?: string;
+  cuisine_country?: string;
   title?: string;
-  cuisine?: string;
   dietary_style?: string;
   min_calories?: number;
   max_calories?: number;
@@ -78,3 +75,13 @@ export interface RecipeFilters {
   sort_by?: string;
   descending?: boolean
 };
+
+
+export interface FiltersMetadata {
+  regions: {
+    [region: string]: {
+      [subregion: string]: string[]; // list of countries in that subregion
+    };
+  };
+  dietary_styles: string[];
+}

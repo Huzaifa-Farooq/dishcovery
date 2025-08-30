@@ -20,7 +20,7 @@ export default function NutritionalTable({ data }: { data: Nutrient[] }) {
   const filteredData = useMemo(() => {
     if (!query) return data;
     return data.filter((n) =>
-      n.Nutrient.toLowerCase().includes(query.toLowerCase())
+      n.nutrient.toLowerCase().includes(query.toLowerCase())
     );
   }, [data, query]);
 
@@ -44,9 +44,9 @@ export default function NutritionalTable({ data }: { data: Nutrient[] }) {
         <TableBody emptyContent={"No matching nutrients found."}>
           {filteredData.map((nutrient, i) => (
             <TableRow key={i}>
-              <TableCell className="font-medium">{nutrient.Nutrient}</TableCell>
+              <TableCell className="font-medium">{nutrient.nutrient}</TableCell>
               <TableCell className="text-right text-gray-500">
-                {nutrient.Quantity}
+                {nutrient.quantity}
               </TableCell>
             </TableRow>
           ))}
