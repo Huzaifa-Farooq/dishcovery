@@ -16,7 +16,7 @@ export default function AllRecipePage() {
         </p>
         <Button
           as={NextLink}
-          href="/#search"
+          href="/recipe/search/#search"
           color="primary"
           variant="flat"
           className="rounded-xl"

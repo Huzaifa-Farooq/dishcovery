@@ -9,6 +9,11 @@ interface PageProps {
 
 export default async function RecipePage({ params }: PageProps) {
   const { id } = await params;
+
+  if (isNaN(Number(id))) {
+    return <p>Invalid recipe ID</p>;
+  }
+
   const recipe = await getRecipe(Number(id));
 
   if (!recipe) return <p>Loading...</p>;

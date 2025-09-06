@@ -7,14 +7,14 @@ import { parseSearchParams } from "@/lib/utils";
 import { RecipeFilters } from "@/types/recipe";
 
 interface SearchPageProps {
-  searchParams: Record<string, string>;
+  searchParams: Promise<Record<string, string>>;
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const filtersMetadata = await getFiltersMetadata();
 
   const currentFilters: RecipeFilters = parseSearchParams(
-    new URLSearchParams(Object.entries(searchParams))
+    new URLSearchParams(Object.entries(await searchParams))
   );
 
   return (

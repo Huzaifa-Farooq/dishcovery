@@ -1,10 +1,10 @@
 interface CuisinePageProps {
-  params: { slug?: string[] };
+  params: Promise<{ slug: string[] }>;
 }
 
 
-export default function CuisinePage({ params }: CuisinePageProps) {
-    const slug = params.slug || [];
+export default async function CuisinePage({ params }: CuisinePageProps) {
+    const { slug } = await params;
   
     // hierarchy
     const region = slug[0] || "";
