@@ -1,11 +1,9 @@
 import RecipeDetailPage from "@/components/RecipeDetailPage";
 import { getRecipe } from "@/lib/api";
 
-
 interface PageProps {
   params: Promise<{ id: string }>;
-};
-
+}
 
 export default async function RecipePage({ params }: PageProps) {
   const { id } = await params;
@@ -18,7 +16,5 @@ export default async function RecipePage({ params }: PageProps) {
 
   if (!recipe) return <p>Loading...</p>;
 
-  return (
-    <RecipeDetailPage recipe={recipe} />
-  );
+  return <RecipeDetailPage recipe={recipe} />;
 }

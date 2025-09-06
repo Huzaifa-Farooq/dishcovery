@@ -2,7 +2,6 @@
 
 import React from "react";
 import {
-  Apple,
   Soup,
   Carrot,
   Drumstick,
@@ -14,8 +13,8 @@ import {
   Wheat,
   Utensils,
 } from "lucide-react";
-import { Ingredient } from "@/types/recipe";
 
+import { Ingredient } from "@/types/recipe";
 
 interface IngredientCardProps {
   ingredient: Ingredient;
@@ -23,31 +22,31 @@ interface IngredientCardProps {
 }
 
 const ingredientIcons: Record<string, JSX.Element> = {
-  onion: <Carrot size={14} className="text-purple-500" />,
-  "chicken broth": <Soup size={14} className="text-orange-500" />,
-  potato: <Carrot size={14} className="text-amber-600" />,
-  cucumber: <Leaf size={14} className="text-green-500" />,
-  yogurt: <Milk size={14} className="text-blue-500" />,
-  salt: <Cookie size={14} className="text-gray-400" />,
-  pepper: <Cookie size={14} className="text-gray-600" />,
-  dill: <Leaf size={14} className="text-emerald-600" />,
-  walnut: <Drumstick size={14} className="text-yellow-800" />,
-  flour: <Wheat size={14} className="text-yellow-700" />,
-  egg: <Egg size={14} className="text-yellow-400" />,
-  fish: <Fish size={14} className="text-sky-500" />,
+  onion: <Carrot className="text-purple-500" size={14} />,
+  "chicken broth": <Soup className="text-orange-500" size={14} />,
+  potato: <Carrot className="text-amber-600" size={14} />,
+  cucumber: <Leaf className="text-green-500" size={14} />,
+  yogurt: <Milk className="text-blue-500" size={14} />,
+  salt: <Cookie className="text-gray-400" size={14} />,
+  pepper: <Cookie className="text-gray-600" size={14} />,
+  dill: <Leaf className="text-emerald-600" size={14} />,
+  walnut: <Drumstick className="text-yellow-800" size={14} />,
+  flour: <Wheat className="text-yellow-700" size={14} />,
+  egg: <Egg className="text-yellow-400" size={14} />,
+  fish: <Fish className="text-sky-500" size={14} />,
 };
 
 function getIngredientIcon(name: string) {
   const key = name.toLowerCase();
 
   // Partial match (so "diced onion" still matches "onion")
-  const matchedKey = Object.keys(ingredientIcons).find((k) =>
-    key.includes(k)
-  );
+  const matchedKey = Object.keys(ingredientIcons).find((k) => key.includes(k));
 
-  return matchedKey
-    ? ingredientIcons[matchedKey]
-    : <Utensils size={14} className="text-gray-400" />;
+  return matchedKey ? (
+    ingredientIcons[matchedKey]
+  ) : (
+    <Utensils className="text-gray-400" size={14} />
+  );
 }
 
 export const IngredientCard: React.FC<IngredientCardProps> = ({
@@ -70,9 +69,7 @@ export const IngredientCard: React.FC<IngredientCardProps> = ({
       </div>
       <div className="flex flex-col">
         <span className="font-medium text-sm">{name}</span>
-        {details && (
-          <span className="text-xs">{details}</span>
-        )}
+        {details && <span className="text-xs">{details}</span>}
       </div>
     </div>
   );

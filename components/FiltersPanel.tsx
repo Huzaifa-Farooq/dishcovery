@@ -6,6 +6,7 @@ import { Input } from "@heroui/input";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
+
 import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
 import { SearchIcon } from "@/components/icons";
 
@@ -14,7 +15,10 @@ interface FiltersPanelProps {
   filtersMetadata?: FiltersMetadata | null;
 }
 
-export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelProps) => {
+export const FiltersPanel = ({
+  currentFilters,
+  filtersMetadata,
+}: FiltersPanelProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -46,14 +50,8 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
       currentFilters.min_protein || 0,
       currentFilters.max_protein || 0,
     ]);
-    setFat([
-      currentFilters.min_fat || 0,
-      currentFilters.max_fat || 0,
-    ]);
-    setCarbHyd([
-      currentFilters.min_carb || 0,
-      currentFilters.max_carb || 0,
-    ]);
+    setFat([currentFilters.min_fat || 0, currentFilters.max_fat || 0]);
+    setCarbHyd([currentFilters.min_carb || 0, currentFilters.max_carb || 0]);
   }, [currentFilters]);
 
   // Load metadata
@@ -63,8 +61,13 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
 
       if (selectedRegion && selectedRegion in filtersMetadata.regions) {
         setSubRegions(Object.keys(filtersMetadata.regions[selectedRegion]));
-        if (selectedSubregion && selectedSubregion in filtersMetadata.regions[selectedRegion]) {
-          setCountries(filtersMetadata.regions[selectedRegion][selectedSubregion].sort());
+        if (
+          selectedSubregion &&
+          selectedSubregion in filtersMetadata.regions[selectedRegion]
+        ) {
+          setCountries(
+            filtersMetadata.regions[selectedRegion][selectedSubregion].sort(),
+          );
         }
       }
     }
@@ -77,6 +80,7 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
 
     if (filtersMetadata && region in filtersMetadata.regions) {
       const subsRegions = Object.keys(filtersMetadata.regions[region]);
+
       setSubRegions(subsRegions.sort());
       setCountries([]);
     } else {
@@ -89,7 +93,10 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
     setSelectedSubregion(subregion);
     setSelectedCountry("");
 
-    if (selectedRegion && filtersMetadata?.regions[selectedRegion]?.[subregion]) {
+    if (
+      selectedRegion &&
+      filtersMetadata?.regions[selectedRegion]?.[subregion]
+    ) {
       setCountries(filtersMetadata.regions[selectedRegion][subregion].sort());
     } else {
       setCountries([]);
@@ -121,15 +128,22 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const regions = filtersMetadata ? Object.keys(filtersMetadata.regions).sort() : [];
+  const regions = filtersMetadata
+    ? Object.keys(filtersMetadata.regions).sort()
+    : [];
 
   return (
-    <section id="search" className="flex flex-col items-center gap-6 py-8 md:py-10">
+    <section
+      className="flex flex-col items-center gap-6 py-8 md:py-10"
+      id="search"
+    >
       <div className="mt-4 w-full max-w-xl">
         <Input
-          placeholder="Search by title"
-          startContent={<SearchIcon className="text-base text-default-400 pointer-events-none flex-shrink-0" />}
           aria-label="Search"
+          placeholder="Search by title"
+          startContent={
+            <SearchIcon className="text-base text-default-400 pointer-events-none flex-shrink-0" />
+          }
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -137,10 +151,8 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
             if (e.key === "Enter") {
               handleApplyFilters();
             }
-          }
-          }
+          }}
         />
-
       </div>
 
       <div className="max-w-4xl w-full bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
@@ -149,7 +161,9 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
             label="Select Region"
             placeholder="Any"
             selectedKey={selectedRegion}
-            onSelectionChange={(key) => { handleRegionChange(key as string); }}
+            onSelectionChange={(key) => {
+              handleRegionChange(key as string);
+            }}
           >
             {regions.map((region) => (
               <AutocompleteItem key={region}>{region}</AutocompleteItem>
@@ -160,7 +174,9 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
             label="Select Sub-Region"
             placeholder="Any"
             selectedKey={selectedSubregion}
-            onSelectionChange={(key) => { handleSubRegionChange(key as string); }}
+            onSelectionChange={(key) => {
+              handleSubRegionChange(key as string);
+            }}
           >
             {subRegions.map((subRregion) => (
               <AutocompleteItem key={subRregion}>{subRregion}</AutocompleteItem>
@@ -171,7 +187,9 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
             label="Select Country"
             placeholder="Any"
             selectedKey={selectedCountry}
-            onSelectionChange={(key) => { setSelectedCountry(key as string); }}
+            onSelectionChange={(key) => {
+              setSelectedCountry(key as string);
+            }}
           >
             {countries.map((country) => (
               <AutocompleteItem key={country}>{country}</AutocompleteItem>
@@ -182,7 +200,9 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
             label="Dietary Style"
             placeholder="All"
             selectedKey={selectedDiet}
-            onSelectionChange={(key) => { setSelectedDiet(key as string); }}
+            onSelectionChange={(key) => {
+              setSelectedDiet(key as string);
+            }}
           >
             {dietaryStyles.map((style) => (
               <AutocompleteItem key={style}>{style}</AutocompleteItem>
@@ -190,49 +210,47 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
           </Autocomplete>
 
           <Slider
-            size="sm"
             label="Calories"
-            minValue={0}
             maxValue={50000}
+            minValue={0}
+            size="sm"
             step={1}
             value={calories}
             onChange={(value) => setCalories(value as [number, number])}
           />
 
           <Slider
-            size="sm"
             label="Protein (g)"
-            minValue={0}
             maxValue={50000}
+            minValue={0}
+            size="sm"
             step={1}
             value={protein}
             onChange={(value) => setProtein(value as [number, number])}
           />
 
           <Slider
-            size="sm"
             label="Fat (g)"
-            minValue={0}
             maxValue={50000}
+            minValue={0}
+            size="sm"
             step={1}
             value={fat}
             onChange={(value) => setFat(value as [number, number])}
           />
 
           <Slider
-            size="sm"
             label="Carbohydrates (g)"
-            minValue={0}
             maxValue={50000}
+            minValue={0}
+            size="sm"
             step={1}
             value={carbHyd}
             onChange={(value) => setCarbHyd(value as [number, number])}
           />
 
           <div className="col-span-full flex justify-center mt-4">
-            <Button
-              onPress={handleApplyFilters}
-            >Search Recipes</Button>
+            <Button onPress={handleApplyFilters}>Search Recipes</Button>
           </div>
         </div>
       </div>

@@ -10,8 +10,8 @@ import {
   TableRow,
   TableCell,
 } from "@heroui/table";
-import { Nutrient } from "@/types/recipe";
 
+import { Nutrient } from "@/types/recipe";
 
 export default function NutritionalTable({ data }: { data: Nutrient[] }) {
   const [query, setQuery] = useState("");
@@ -19,8 +19,9 @@ export default function NutritionalTable({ data }: { data: Nutrient[] }) {
   // Filter nutrients by search
   const filteredData = useMemo(() => {
     if (!query) return data;
+
     return data.filter((n) =>
-      n.nutrient.toLowerCase().includes(query.toLowerCase())
+      n.nutrient.toLowerCase().includes(query.toLowerCase()),
     );
   }, [data, query]);
 
@@ -29,14 +30,14 @@ export default function NutritionalTable({ data }: { data: Nutrient[] }) {
       {/* Search input */}
       <Input
         isClearable
+        className="max-w-sm"
         placeholder="Search nutrients..."
         value={query}
         onValueChange={setQuery}
-        className="max-w-sm"
       />
 
       {/* Table */}
-      <Table aria-label="Nutritional information" removeWrapper>
+      <Table removeWrapper aria-label="Nutritional information">
         <TableHeader>
           <TableColumn className="w-2/3">Nutrient</TableColumn>
           <TableColumn className="text-right">Amount</TableColumn>

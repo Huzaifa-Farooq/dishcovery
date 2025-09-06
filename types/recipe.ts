@@ -7,18 +7,18 @@ export interface Ingredient {
   carbohydrates?: number | null;
   protein_g?: number | null;
   total_lipid_fat_g?: number | null;
-};
+}
 
 export interface TemporalProcess {
   stage: string;
   process_number: number;
   description: string;
-};
+}
 
 export interface Nutrient {
   nutrient: string;
   quantity?: number | null;
-};
+}
 
 export interface RecipeDetail {
   id: number;
@@ -49,14 +49,14 @@ export interface RecipeDetail {
   rating_count?: number;
   primary_image?: string;
   other_images?: string[];
-};
+}
 
 export interface PaginatedRecipes {
   total: number;
   items: RecipeDetail[];
   skip: number;
   limit: number;
-};
+}
 
 export interface RecipeFilters {
   cuisine_group?: string;
@@ -73,9 +73,8 @@ export interface RecipeFilters {
   min_carb?: number;
   max_carb?: number;
   sort_by?: string;
-  descending?: boolean
-};
-
+  descending?: boolean;
+}
 
 export interface FiltersMetadata {
   regions: {

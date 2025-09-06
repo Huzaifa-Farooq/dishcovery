@@ -12,7 +12,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const filtersMetadata = await getFiltersMetadata();
 
   const currentFilters: RecipeFilters = parseSearchParams(
-    new URLSearchParams(Object.entries(await searchParams))
+    new URLSearchParams(Object.entries(await searchParams)),
   );
 
   return (

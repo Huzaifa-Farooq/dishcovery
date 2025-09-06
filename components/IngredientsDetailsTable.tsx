@@ -10,22 +10,24 @@ import {
   TableRow,
   TableCell,
 } from "@heroui/table";
+
 import { Ingredient } from "@/types/recipe";
-
-
 
 interface IngredientsTableProps {
   ingredients: Ingredient[];
 }
 
-export default function IngredientsTable({ ingredients }: IngredientsTableProps) {
+export default function IngredientsTable({
+  ingredients,
+}: IngredientsTableProps) {
   const [query, setQuery] = useState("");
 
   // Filter by ingredient name
   const filteredData = useMemo(() => {
     if (!query) return ingredients;
+
     return ingredients.filter((ing) =>
-      ing.ingredient?.toLowerCase().includes(query.toLowerCase())
+      ing.ingredient?.toLowerCase().includes(query.toLowerCase()),
     );
   }, [ingredients, query]);
 
@@ -34,10 +36,10 @@ export default function IngredientsTable({ ingredients }: IngredientsTableProps)
       {/* Search input */}
       <Input
         isClearable
+        className="max-w-sm"
         placeholder="Search ingredients..."
         value={query}
         onValueChange={setQuery}
-        className="max-w-sm"
       />
 
       <Table>

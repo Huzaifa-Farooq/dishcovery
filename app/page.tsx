@@ -2,23 +2,27 @@
 
 import { useState, useEffect } from "react";
 import { Input } from "@heroui/input";
-import { Card, CardBody, CardFooter, CardHeader } from "@heroui/card";
+import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Button } from "@heroui/button";
-import { SearchIcon } from "@/components/icons";
 import { ArrowLeftIcon } from "lucide-react";
+
+import { SearchIcon } from "@/components/icons";
 import { SearchResults } from "@/components/SearchResultsPage";
 import { getFiltersMetadata } from "@/lib/api";
 import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
 import { title, subtitle } from "@/components/primitives";
-import { Image } from "@heroui/image"; // import at the top
+
+// import at the top
+
 import WorldMap from "@/components/WorldMaps";
 
-
 export default function Home() {
-  const [filtersMetadata, setFiltersMetadata] = useState<FiltersMetadata>();
+  const [filtersMetadata, setFiltersMetadata] = useState<FiltersMetadata | null>();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
-  const [selectedSubRegion, setSelectedSubRegion] = useState<string | null>(null);
+  const [selectedSubRegion, setSelectedSubRegion] = useState<string | null>(
+    null,
+  );
   const [currentFilters, setCurrentFilters] = useState<RecipeFilters>({});
 
   useEffect(() => {
@@ -26,7 +30,7 @@ export default function Home() {
   }, []);
 
   const handleSearch = () => {
-    setCurrentFilters(prev => ({ ...prev, title: searchQuery }));
+    setCurrentFilters((prev) => ({ ...prev, title: searchQuery }));
   };
 
   const handleGroupClick = (group: string) => {
@@ -38,7 +42,10 @@ export default function Home() {
   const handleSubRegionClick = (subregion: string) => {
     if (!selectedGroup) return;
     setSelectedSubRegion(subregion);
-    setCurrentFilters({ cuisine_group: selectedGroup, cuisine_subregion: subregion });
+    setCurrentFilters({
+      cuisine_group: selectedGroup,
+      cuisine_subregion: subregion,
+    });
   };
 
   const handleCountryClick = (country: string) => {
@@ -60,19 +67,23 @@ export default function Home() {
     }
   };
 
-  const groups = filtersMetadata ? Object.keys(filtersMetadata.regions).sort() : [];
-  const subRegions = selectedGroup && filtersMetadata
-    ? Object.keys(filtersMetadata.regions[selectedGroup])
+  const groups = filtersMetadata
+    ? Object.keys(filtersMetadata.regions).sort()
     : [];
-  const countries = selectedGroup && selectedSubRegion && filtersMetadata
-    ? filtersMetadata.regions[selectedGroup][selectedSubRegion]
-    : [];
+  const subRegions =
+    selectedGroup && filtersMetadata
+      ? Object.keys(filtersMetadata.regions[selectedGroup])
+      : [];
+  const countries =
+    selectedGroup && selectedSubRegion && filtersMetadata
+      ? filtersMetadata.regions[selectedGroup][selectedSubRegion]
+      : [];
 
   // Example images (replace with real URLs if available)
   const cardImages: Record<string, string> = {
-    "Europe": "/images/europe.jpg",
-    "Asia": "/images/asia.jpg",
-    "Africa": "/images/africa.jpg",
+    Europe: "/images/europe.jpg",
+    Asia: "/images/asia.jpg",
+    Africa: "/images/africa.jpg",
   };
 
   return (
@@ -85,7 +96,8 @@ export default function Home() {
           <br />
           <span className={title()}>from every corner of the world.</span>
           <div className={subtitle({ class: "mt-4" })}>
-            Search, explore, and cook recipes by country, region, or dietary style.
+            Search, explore, and cook recipes by country, region, or dietary
+            style.
           </div>
         </div>
 
@@ -106,9 +118,9 @@ export default function Home() {
       {(selectedGroup || selectedSubRegion) && (
         <div className="w-full max-w-5xl flex mb-2">
           <Button
-            variant="solid"
             size="sm"
             startContent={<ArrowLeftIcon />}
+            variant="solid"
             onPress={handleBack}
           >
             Back
@@ -119,7 +131,7 @@ export default function Home() {
       {/* Group Cards */}
       {!selectedGroup && (
         <section className="gap-2 grid grid-cols-2 sm:grid-cols-4">
-          {groups.map(group => (
+          {groups.map((group) => (
             <Card
               key={group}
               isPressable
@@ -142,7 +154,7 @@ export default function Home() {
       {/* Sub-Region Cards */}
       {selectedGroup && !selectedSubRegion && (
         <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-5xl w-full">
-          {subRegions.map(sub => (
+          {subRegions.map((sub) => (
             <Card
               key={sub}
               isPressable
@@ -158,7 +170,7 @@ export default function Home() {
       {/* Country Cards */}
       {selectedGroup && selectedSubRegion && (
         <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-5xl w-full">
-          {countries.map(country => (
+          {countries.map((country) => (
             <Card
               key={country}
               isPressable
