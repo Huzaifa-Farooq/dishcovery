@@ -3,13 +3,13 @@ import { getRecipe } from "@/lib/api";
 
 
 interface PageProps {
-  params: {
-    id: string;
-  };
-}
+  params: Promise<{ id: string }>;
+};
+
 
 export default async function RecipePage({ params }: PageProps) {
-  const recipe = await getRecipe(Number(params.id));
+  const { id } = await params;
+  const recipe = await getRecipe(Number(id));
 
   if (!recipe) return <p>Loading...</p>;
 
