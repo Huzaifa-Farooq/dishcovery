@@ -1,6 +1,3 @@
-"use client";
-
-
 import RecipeDetailPage from "@/components/RecipeDetailPage";
 import { RecipeDetail } from "@/types/recipe";
 import { getRecipe } from "@/lib/api";
