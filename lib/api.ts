@@ -1,7 +1,7 @@
 import axios from "axios";
 import { RecipeDetail, PaginatedRecipes, RecipeFilters, FiltersMetadata } from "../types/recipe";
 
-const api = axios.create({ baseURL: "http://localhost:8000/api/v1/recipes", headers: { "Content-Type": "application/json", }, });
+const api = axios.create({ baseURL: `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api/v1/recipes`, headers: { "Content-Type": "application/json", }, });
 
 export const listRecipes = async (skip = 0, limit = 10): Promise<PaginatedRecipes> => { 
   const { data } = await api.get<PaginatedRecipes>("/list", { params: { skip, limit }, }); 

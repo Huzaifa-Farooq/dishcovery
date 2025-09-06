@@ -6,12 +6,19 @@ import { RecipeDetail } from "@/types/recipe";
 import { getRecipe } from "@/lib/api";
 import { useState, useEffect } from "react";
 
-export default function RecipePage({ params }: { params: { id: number } }) {
+
+interface PageProps {
+  params: {
+    id: string;
+  };
+}
+
+export default function RecipePage({ params }: PageProps) {
   const [recipe, setRecipe] = useState<any>(null);
   
   useEffect(() => {
     if (!recipe) {
-      getRecipe(params.id).then(setRecipe);
+      getRecipe(Number(params.id)).then(setRecipe);
     }
     
   })

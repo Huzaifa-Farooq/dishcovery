@@ -74,7 +74,7 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
     setSelectedRegion(region);
     setSelectedSubregion("");
     setSelectedCountry("");
-  
+
     if (filtersMetadata && region in filtersMetadata.regions) {
       const subsRegions = Object.keys(filtersMetadata.regions[region]);
       setSubRegions(subsRegions.sort());
@@ -84,11 +84,11 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
       setCountries([]);
     }
   };
-  
+
   const handleSubRegionChange = (subregion: string) => {
     setSelectedSubregion(subregion);
     setSelectedCountry("");
-  
+
     if (selectedRegion && filtersMetadata?.regions[selectedRegion]?.[subregion]) {
       setCountries(filtersMetadata.regions[selectedRegion][subregion].sort());
     } else {
@@ -125,6 +125,24 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
 
   return (
     <section id="search" className="flex flex-col items-center gap-6 py-8 md:py-10">
+      <div className="mt-4 w-full max-w-xl">
+        <Input
+          placeholder="Search by title"
+          startContent={<SearchIcon className="text-base text-default-400 pointer-events-none flex-shrink-0" />}
+          aria-label="Search"
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleApplyFilters();
+            }
+          }
+          }
+        />
+
+      </div>
+
       <div className="max-w-4xl w-full bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
         <div className="grid lg:grid-cols-3 gap-4">
           <Autocomplete
@@ -170,22 +188,6 @@ export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelPr
               <AutocompleteItem key={style}>{style}</AutocompleteItem>
             ))}
           </Autocomplete>
-
-          <Input
-            placeholder="Search by title"
-            startContent={<SearchIcon className="text-base text-default-400 pointer-events-none flex-shrink-0" />}
-            aria-label="Search"
-            labelPlacement="outside"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleApplyFilters();
-              }
-            }
-            }
-          />
 
           <Slider
             size="sm"

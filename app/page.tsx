@@ -11,6 +11,7 @@ import { getFiltersMetadata } from "@/lib/api";
 import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
 import { title, subtitle } from "@/components/primitives";
 import { Image } from "@heroui/image"; // import at the top
+import WorldMap from "@/components/WorldMaps";
 
 
 export default function Home() {
@@ -87,6 +88,8 @@ export default function Home() {
             Search, explore, and cook recipes by country, region, or dietary style.
           </div>
         </div>
+
+        <WorldMap />
 
         <div className="mt-4 w-full max-w-xl">
           <Input
