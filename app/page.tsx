@@ -17,7 +17,8 @@ import { title, subtitle } from "@/components/primitives";
 import WorldMap from "@/components/WorldMaps";
 
 export default function Home() {
-  const [filtersMetadata, setFiltersMetadata] = useState<FiltersMetadata | null>();
+  const [filtersMetadata, setFiltersMetadata] =
+    useState<FiltersMetadata | null>();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [selectedSubRegion, setSelectedSubRegion] = useState<string | null>(

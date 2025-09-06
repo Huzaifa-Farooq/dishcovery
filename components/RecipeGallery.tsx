@@ -85,6 +85,7 @@ export const RecipeGallery = ({ images }: RecipeGalleryProps) => {
           <SwiperSlide key={i}>
             <div
               className="w-full aspect-[4/3] rounded-xl overflow-hidden flex items-center justify-center cursor-pointer"
+              role="button"
               onClick={() => openModal(img)}
             >
               <Zoom>

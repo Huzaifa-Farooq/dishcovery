@@ -165,10 +165,12 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                 <div className="grid md:grid-cols-5 gap-4">
                   {recipe.ingredients.map((ing: any, i: number) => (
                     <div
+                      key={i}
                       className="cursor-pointer"
+                      role="button"
                       onClick={() => scrollToRow(i)}
                     >
-                      <IngredientCard key={i} index={i} ingredient={ing} />
+                      <IngredientCard index={i} ingredient={ing} />
                     </div>
                   ))}
                 </div>
