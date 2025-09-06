@@ -63,16 +63,21 @@ export const getRecipe = async (id: number): Promise<RecipeDetail> => {
 };
 
 export const getFiltersMetadata = async (): Promise<FiltersMetadata | null> => {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api/v1/recipes/filters_metadata`,
-    {
-      // next: { revalidate: 120 },
-    },
-  );
-
-  if (!response.ok) {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api/v1/recipes/filters_metadata`,
+      {
+        // next: { revalidate: 120 },
+      },
+    );
+  
+    if (!response.ok) {
+      return null;
+    }
+  
+    return response.json();
+  } catch (e) {
     return null;
   }
-
-  return response.json();
+  
 };
