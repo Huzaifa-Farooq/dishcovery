@@ -19,7 +19,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm intall
+        run: npm install
 
       - name: Run lint
         run: npm run lint
