@@ -3,9 +3,9 @@ import { RecipeDetail, PaginatedRecipes, RecipeFilters, FiltersMetadata } from "
 
 const api = axios.create({ baseURL: `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api/v1/recipes`, headers: { "Content-Type": "application/json", }, });
 
-export const listRecipes = async (skip = 0, limit = 10): Promise<PaginatedRecipes> => { 
-  const { data } = await api.get<PaginatedRecipes>("/list", { params: { skip, limit }, }); 
-  return data; 
+export const listRecipes = async (skip = 0, limit = 10): Promise<PaginatedRecipes> => {
+  const { data } = await api.get<PaginatedRecipes>("/list", { params: { skip, limit }, });
+  return data;
 };
 
 export const filterRecipes = async (
@@ -33,7 +33,12 @@ export const getRecipe = async (id: number): Promise<RecipeDetail> => {
 };
 
 export const getFiltersMetadata = async (): Promise<FiltersMetadata> => {
-  const { data } = await api.get<FiltersMetadata>(`/filters_metadata`);
-  return data;
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api/v1/recipes/filters_metadata`,
+    {
+      next: { revalidate: 120 },
+    }
+  )
+  return response.json();
 };
 

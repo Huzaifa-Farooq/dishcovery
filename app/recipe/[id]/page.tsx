@@ -1,7 +1,5 @@
 import RecipeDetailPage from "@/components/RecipeDetailPage";
-import { RecipeDetail } from "@/types/recipe";
 import { getRecipe } from "@/lib/api";
-import { useState, useEffect } from "react";
 
 
 interface PageProps {
@@ -10,15 +8,8 @@ interface PageProps {
   };
 }
 
-export default function RecipePage({ params }: PageProps) {
-  const [recipe, setRecipe] = useState<any>(null);
-  
-  useEffect(() => {
-    if (!recipe) {
-      getRecipe(Number(params.id)).then(setRecipe);
-    }
-    
-  })
+export default async function RecipePage({ params }: PageProps) {
+  const recipe = await getRecipe(Number(params.id));
 
   if (!recipe) return <p>Loading...</p>;
 

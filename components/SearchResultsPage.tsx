@@ -16,7 +16,6 @@ interface SearchResultsProps {
 
 
 export const SearchResults = ({ filters, pageSize = 10 }: SearchResultsProps) => {
-    console.log(`using filters ${filters}`)
     const [recipes, setRecipes] = useState<PaginatedRecipes | null>(null);
     const [page, setPage] = useState<number>(1);
     const [loading, setLoading] = useState<boolean>(false);

@@ -1,47 +1,36 @@
-"use client";
+// app/search/page.tsx (server by default)
 
-import { SearchResults } from "@/components/SearchResultsPage";
-
-import React from "react";
-import { useState, useEffect } from "react";
-import { getFiltersMetadata } from "@/lib/api";
-import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
-
-import { title, subtitle } from "@/components/primitives";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { FiltersPanel } from "@/components/FiltersPanel";
+import { SearchResults } from "@/components/SearchResultsPage";
+import { getFiltersMetadata } from "@/lib/api";
 import { parseSearchParams } from "@/lib/utils";
+import { RecipeFilters } from "@/types/recipe";
 
+interface SearchPageProps {
+  searchParams: Record<string, string>;
+}
 
-export default function Home() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
+export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const filtersMetadata = await getFiltersMetadata();
 
-  const [filtersMetadata, setFiltersMetadata] = useState<FiltersMetadata>();
-  const [currentFilters, setCurrentFilters] = useState<RecipeFilters>({});
-
-  useEffect(() => {
-    getFiltersMetadata().then(setFiltersMetadata);
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString());
-    const parsedFilters: RecipeFilters = parseSearchParams(params);
-    setCurrentFilters(parsedFilters);
-  }, [searchParams]);
+  const currentFilters: RecipeFilters = parseSearchParams(
+    new URLSearchParams(Object.entries(searchParams))
+  );
 
   return (
     <>
       <h3>Search Recipes</h3>
-      <FiltersPanel currentFilters={currentFilters} filtersMetadata={filtersMetadata}/>
+
+      <FiltersPanel
+        currentFilters={currentFilters}
+        filtersMetadata={filtersMetadata}
+      />
 
       <section className="flex flex-col items-center gap-6 py-8 md:py-10">
-        {
-          currentFilters && Object.keys(currentFilters).length > 0 ? <SearchResults filters={currentFilters} /> : null
-        }
+        {Object.keys(currentFilters).length > 0 && (
+          <SearchResults filters={currentFilters} />
+        )}
       </section>
     </>
-
   );
 }
