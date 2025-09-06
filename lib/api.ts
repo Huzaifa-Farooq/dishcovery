@@ -66,7 +66,7 @@ export const getFiltersMetadata = async (): Promise<FiltersMetadata | null> => {
   const response = await fetch(
     `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api/v1/recipes/filters_metadata`,
     {
-      next: { revalidate: 120 },
+      // next: { revalidate: 120 },
     },
   );
 
