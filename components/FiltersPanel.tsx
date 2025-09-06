@@ -11,7 +11,7 @@ import { SearchIcon } from "@/components/icons";
 
 interface FiltersPanelProps {
   currentFilters: RecipeFilters;
-  filtersMetadata?: FiltersMetadata;
+  filtersMetadata?: FiltersMetadata | null;
 }
 
 export const FiltersPanel = ({ currentFilters, filtersMetadata }: FiltersPanelProps) => {

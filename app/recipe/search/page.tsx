@@ -1,5 +1,3 @@
-// app/search/page.tsx (server by default)
-
 import { FiltersPanel } from "@/components/FiltersPanel";
 import { SearchResults } from "@/components/SearchResultsPage";
 import { getFiltersMetadata } from "@/lib/api";
