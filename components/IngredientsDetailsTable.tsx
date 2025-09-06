@@ -25,7 +25,7 @@ export default function IngredientsTable({ ingredients }: IngredientsTableProps)
   const filteredData = useMemo(() => {
     if (!query) return ingredients;
     return ingredients.filter((ing) =>
-      ing["Ingredient Name"]?.toLowerCase().includes(query.toLowerCase())
+      ing.ingredient?.toLowerCase().includes(query.toLowerCase())
     );
   }, [ingredients, query]);
 
@@ -54,14 +54,14 @@ export default function IngredientsTable({ ingredients }: IngredientsTableProps)
         <TableBody emptyContent={"No rows to display."}>
           {filteredData.map((ing, i) => (
             <TableRow key={i} id={`ingredient-${i}`}>
-              <TableCell>{ing["Ingredient Name"]}</TableCell>
-              <TableCell>{ing.Quantity || "-"}</TableCell>
-              <TableCell>{ing.Unit || "-"}</TableCell>
-              <TableCell>{ing.State || "-"}</TableCell>
-              <TableCell>{ing["Energy (kcal)"] || "-"}</TableCell>
-              <TableCell>{ing.Carbohydrates || "-"}</TableCell>
-              <TableCell>{ing["Protein (g)"] || "-"}</TableCell>
-              <TableCell>{ing["Total Lipid (Fat) (g)"] || "-"}</TableCell>
+              <TableCell>{ing.ingredient}</TableCell>
+              <TableCell>{ing.quantity || "-"}</TableCell>
+              <TableCell>{ing.unit || "-"}</TableCell>
+              <TableCell>{ing.state || "-"}</TableCell>
+              <TableCell>{ing.energy_kcal || "-"}</TableCell>
+              <TableCell>{ing.carbohydrates || "-"}</TableCell>
+              <TableCell>{ing.protein_g || "-"}</TableCell>
+              <TableCell>{ing.total_lipid_fat_g || "-"}</TableCell>
             </TableRow>
           ))}
         </TableBody>
