@@ -210,7 +210,9 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
             }
           >
             <Card className="m-6">
-              <CardHeader>Instructions</CardHeader>
+            <CardHeader className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold">Instructions</h3>
+              </CardHeader>
               <CardBody>
                 <ol className="list-decimal list-inside space-y-3">
                   {recipe.instructions?.map((step, i) => {

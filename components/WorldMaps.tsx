@@ -210,18 +210,6 @@ export default function WorldMap() {
               }
             </Geographies>
           )}
-          <Annotation
-            connectorProps={{
-              stroke: "#b91c1c",
-              strokeWidth: 1,
-              strokeLinecap: "round",
-            }}
-            dx={-50}
-            dy={-30}
-            subject={[12.5674, 41.8719]}
-          >
-            <text className="text-xs fill-red-700">Italy (16,574 recipes)</text>
-          </Annotation>
         </ZoomableGroup>
       </ComposableMap>
       {coords && tooltipContent && (

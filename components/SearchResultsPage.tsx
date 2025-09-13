@@ -78,6 +78,7 @@ export const SearchResults = ({
       {(!loading || page > 1) && recipes && recipes?.items.length > 0 ? (
         <div className="flex justify-center mt-8">
           <Pagination
+            className="cursor-pointer"
             showControls
             isDisabled={loading}
             page={page}

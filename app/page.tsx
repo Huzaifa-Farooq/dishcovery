@@ -11,20 +11,91 @@ import { SearchResults } from "@/components/SearchResultsPage";
 import { getFiltersMetadata } from "@/lib/api";
 import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
 import { title, subtitle } from "@/components/primitives";
-
-// import at the top
-
+import { BreadcrumbItem, Breadcrumbs as HeroBreadcrumbs } from "@heroui/breadcrumbs";
 import WorldMap from "@/components/WorldMaps";
+import { Suspense } from "react";
+
+
+interface BreadcrumbsProps {
+  selectedGroup: string | null;
+  selectedSubRegion: string | null;
+  selectedCountry: string | null;
+  onResetFilters: () => void;
+  onGroupClick: (group: string) => void;
+  onSubRegionClick: (subregion: string) => void;
+}
+
+const Breadcrumbs = ({
+  selectedGroup,
+  selectedSubRegion,
+  selectedCountry,
+  onResetFilters,
+  onGroupClick,
+  onSubRegionClick,
+}: BreadcrumbsProps) => {
+  return (
+    <HeroBreadcrumbs>
+      <BreadcrumbItem isCurrent={false} onPress={onResetFilters}>
+        All Groups
+      </BreadcrumbItem>
+      {selectedGroup && (
+        <BreadcrumbItem
+          isCurrent={!selectedSubRegion && !selectedCountry}
+          onPress={() => onGroupClick(selectedGroup)}
+        >
+          {selectedGroup}
+        </BreadcrumbItem>
+      )}
+      {selectedSubRegion && (
+        <BreadcrumbItem
+          isCurrent={!selectedCountry}
+          onPress={() => onSubRegionClick(selectedSubRegion)}
+        >
+          {selectedSubRegion}
+        </BreadcrumbItem>
+      )}
+      {selectedCountry && (
+        <BreadcrumbItem isCurrent={true}>{selectedCountry}</BreadcrumbItem>
+      )}
+    </HeroBreadcrumbs>
+  );
+};
+
+
+const RegionLocationCard = ({
+  values,
+  selectedValue,
+  onClick
+}: { values: string[], selectedValue: string | null, onClick: (value: string) => void }
+) => {
+  return (
+    <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl w-full">
+      {values.map((value) => (
+        <div
+          key={value}
+          className={`cursor-pointer flex items-center justify-center p-6 rounded-lg shadow-md transition-all duration-300 ${selectedValue === value
+            ? "bg-primary-light border-2 border-primary text-primary font-bold"
+            : "bg-gray-100 hover:bg-gray-200"
+            }`}
+          onClick={() => onClick(value)}
+        >
+          {value}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 
 export default function Home() {
-  const [filtersMetadata, setFiltersMetadata] =
-    useState<FiltersMetadata | null>();
+  const [filtersMetadata, setFiltersMetadata] = useState<FiltersMetadata | null>();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [selectedSubRegion, setSelectedSubRegion] = useState<string | null>(
     null,
   );
   const [currentFilters, setCurrentFilters] = useState<RecipeFilters>({});
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
   useEffect(() => {
     getFiltersMetadata().then(setFiltersMetadata);
@@ -56,9 +127,11 @@ export default function Home() {
       cuisine_subregion: selectedSubRegion,
       cuisine_country: country,
     });
+    setSelectedCountry(country);
   };
 
   const handleBack = () => {
+    setSelectedCountry(null);
     if (selectedSubRegion) {
       setSelectedSubRegion(null);
       setCurrentFilters({ cuisine_group: selectedGroup! });
@@ -66,6 +139,13 @@ export default function Home() {
       setSelectedGroup(null);
       setCurrentFilters({});
     }
+  };
+
+  const resetFilters = () => {
+    setSelectedGroup(null);
+    setSelectedSubRegion(null);
+    setSelectedCountry(null);
+    setCurrentFilters({});
   };
 
   const groups = filtersMetadata
@@ -89,7 +169,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center gap-6 py-8 md:py-10">
-      {/* Hero Section */}
       <section className="flex flex-col items-center gap-4 text-center">
         <div className="inline-block max-w-xl">
           <span className={title()}>Discover&nbsp;</span>
@@ -115,74 +194,58 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Back Button */}
-      {(selectedGroup || selectedSubRegion) && (
-        <div className="w-full max-w-5xl flex mb-2">
-          <Button
-            size="sm"
-            startContent={<ArrowLeftIcon />}
-            variant="solid"
-            onPress={handleBack}
-          >
-            Back
-          </Button>
+      <Breadcrumbs
+        selectedGroup={selectedGroup}
+        selectedSubRegion={selectedSubRegion}
+        selectedCountry={selectedCountry}
+        onResetFilters={resetFilters}
+        onGroupClick={(group) => handleGroupClick(group)}
+        onSubRegionClick={(subregion) => handleSubRegionClick(subregion)}
+      />
+
+      <Suspense fallback={<div>Loading...</div>}>
+        <div className="w-full max-w-5xl">
+          {/* Back Button */}
+          {(selectedGroup || selectedSubRegion) && (
+            <div className="flex mb-2">
+              <Button
+                size="sm"
+                startContent={<ArrowLeftIcon />}
+                variant="solid"
+                onPress={handleBack}
+              >
+                Back
+              </Button>
+            </div>
+          )}
+
+          {/* Group Cards */}
+          {!selectedGroup && (
+            <RegionLocationCard
+              values={groups}
+              selectedValue={selectedGroup}
+              onClick={handleGroupClick}
+            />
+          )}
+
+          {/* Sub-Region Cards */}
+          {selectedGroup && !selectedSubRegion && (
+            <RegionLocationCard
+              values={subRegions}
+              selectedValue={selectedSubRegion}
+              onClick={handleSubRegionClick}
+            />
+          )}
+
+          {selectedGroup && selectedSubRegion && (
+            <RegionLocationCard
+              values={countries}
+              selectedValue={selectedCountry}
+              onClick={handleCountryClick}
+            />
+          )}
         </div>
-      )}
-
-      {/* Group Cards */}
-      {!selectedGroup && (
-        <section className="gap-2 grid grid-cols-2 sm:grid-cols-4">
-          {groups.map((group) => (
-            <Card
-              key={group}
-              isPressable
-              className="cursor-pointer hover:shadow-lg relative py-2"
-              onPress={() => handleGroupClick(group)}
-            >
-              <CardHeader className="pb-0 pt-2 px-4 flex-col items-start">
-                <h4 className="font-bold text-large">{group}</h4>
-              </CardHeader>
-              <CardBody className="overflow-visible py-2">
-                {/* <Image
-                  src={"https://cdn.britannica.com/46/3346-050-DE92F66A/flag-symbolism-Pakistan-design-Islamic.jpg"}
-                  alt={group} className="w-full object-cover h-[140px]" /> */}
-              </CardBody>
-            </Card>
-          ))}
-        </section>
-      )}
-
-      {/* Sub-Region Cards */}
-      {selectedGroup && !selectedSubRegion && (
-        <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-5xl w-full">
-          {subRegions.map((sub) => (
-            <Card
-              key={sub}
-              isPressable
-              className="cursor-pointer hover:shadow-lg p-4"
-              onPress={() => handleSubRegionClick(sub)}
-            >
-              {sub}
-            </Card>
-          ))}
-        </section>
-      )}
-
-      {/* Country Cards */}
-      {selectedGroup && selectedSubRegion && (
-        <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-5xl w-full">
-          {countries.map((country) => (
-            <Card
-              key={country}
-              isPressable
-              className="cursor-pointer hover:shadow-lg p-4"
-              onPress={() => handleCountryClick(country)}
-            >
-              {country}
-            </Card>
-          ))}
-        </section>
-      )}
+      </Suspense>
 
       {/* Search Results */}
       {currentFilters && Object.keys(currentFilters).length > 0 && (
