@@ -70,14 +70,13 @@ export const getFiltersMetadata = async (): Promise<FiltersMetadata | null> => {
         // next: { revalidate: 120 },
       },
     );
-  
+
     if (!response.ok) {
       return null;
     }
-  
+
     return response.json();
   } catch (e) {
     return null;
   }
-  
 };

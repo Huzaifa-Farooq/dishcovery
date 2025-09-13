@@ -210,7 +210,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
             }
           >
             <Card className="m-6">
-            <CardHeader className="flex justify-between items-center">
+              <CardHeader className="flex justify-between items-center">
                 <h3 className="text-lg font-semibold">Instructions</h3>
               </CardHeader>
               <CardBody>

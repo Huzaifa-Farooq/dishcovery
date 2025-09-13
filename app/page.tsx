@@ -2,19 +2,20 @@
 
 import { useState, useEffect } from "react";
 import { Input } from "@heroui/input";
-import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Button } from "@heroui/button";
 import { ArrowLeftIcon } from "lucide-react";
+import {
+  BreadcrumbItem,
+  Breadcrumbs as HeroBreadcrumbs,
+} from "@heroui/breadcrumbs";
+import { Suspense } from "react";
 
 import { SearchIcon } from "@/components/icons";
 import { SearchResults } from "@/components/SearchResultsPage";
 import { getFiltersMetadata } from "@/lib/api";
 import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
 import { title, subtitle } from "@/components/primitives";
-import { BreadcrumbItem, Breadcrumbs as HeroBreadcrumbs } from "@heroui/breadcrumbs";
 import WorldMap from "@/components/WorldMaps";
-import { Suspense } from "react";
-
 
 interface BreadcrumbsProps {
   selectedGroup: string | null;
@@ -61,22 +62,26 @@ const Breadcrumbs = ({
   );
 };
 
-
 const RegionLocationCard = ({
   values,
   selectedValue,
-  onClick
-}: { values: string[], selectedValue: string | null, onClick: (value: string) => void }
-) => {
+  onClick,
+}: {
+  values: string[];
+  selectedValue: string | null;
+  onClick: (value: string) => void;
+}) => {
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl w-full">
       {values.map((value) => (
         <div
           key={value}
-          className={`cursor-pointer flex items-center justify-center p-6 rounded-lg shadow-md transition-all duration-300 ${selectedValue === value
-            ? "bg-primary-light border-2 border-primary text-primary font-bold"
-            : "bg-gray-100 hover:bg-gray-200"
-            }`}
+          className={`cursor-pointer flex items-center justify-center p-6 rounded-lg shadow-md transition-all duration-300 ${
+            selectedValue === value
+              ? "bg-primary-light border-2 border-primary text-primary font-bold"
+              : "bg-gray-100 hover:bg-gray-200"
+          }`}
+          role="button"
           onClick={() => onClick(value)}
         >
           {value}
@@ -84,11 +89,11 @@ const RegionLocationCard = ({
       ))}
     </section>
   );
-}
-
+};
 
 export default function Home() {
-  const [filtersMetadata, setFiltersMetadata] = useState<FiltersMetadata | null>();
+  const [filtersMetadata, setFiltersMetadata] =
+    useState<FiltersMetadata | null>();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [selectedSubRegion, setSelectedSubRegion] = useState<string | null>(
@@ -195,11 +200,11 @@ export default function Home() {
       </section>
 
       <Breadcrumbs
+        selectedCountry={selectedCountry}
         selectedGroup={selectedGroup}
         selectedSubRegion={selectedSubRegion}
-        selectedCountry={selectedCountry}
-        onResetFilters={resetFilters}
         onGroupClick={(group) => handleGroupClick(group)}
+        onResetFilters={resetFilters}
         onSubRegionClick={(subregion) => handleSubRegionClick(subregion)}
       />
 
@@ -222,8 +227,8 @@ export default function Home() {
           {/* Group Cards */}
           {!selectedGroup && (
             <RegionLocationCard
-              values={groups}
               selectedValue={selectedGroup}
+              values={groups}
               onClick={handleGroupClick}
             />
           )}
@@ -231,16 +236,16 @@ export default function Home() {
           {/* Sub-Region Cards */}
           {selectedGroup && !selectedSubRegion && (
             <RegionLocationCard
-              values={subRegions}
               selectedValue={selectedSubRegion}
+              values={subRegions}
               onClick={handleSubRegionClick}
             />
           )}
 
           {selectedGroup && selectedSubRegion && (
             <RegionLocationCard
-              values={countries}
               selectedValue={selectedCountry}
+              values={countries}
               onClick={handleCountryClick}
             />
           )}

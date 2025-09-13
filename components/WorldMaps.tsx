@@ -11,7 +11,6 @@ import {
 } from "react-simple-maps";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Annotation } from "react-simple-maps";
 
 const geoUrl = "/geo.json";
 

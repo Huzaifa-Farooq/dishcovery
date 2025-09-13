@@ -17,7 +17,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   return (
     <>
-            <header className="text-center mb-8">
+      <header className="text-center mb-8">
         <h1 className="text-4xl font-bold text-gray-800">Search Recipes</h1>
         <p className="text-lg text-gray-600 mt-2">
           Find recipes by applying filters and exploring results.
