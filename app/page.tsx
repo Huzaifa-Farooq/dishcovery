@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Input } from "@heroui/input";
 import { Button } from "@heroui/button";
 import { ArrowLeftIcon } from "lucide-react";
+
 import {
   BreadcrumbItem,
   Breadcrumbs as HeroBreadcrumbs,
@@ -16,6 +17,8 @@ import { getFiltersMetadata } from "@/lib/api";
 import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
 import { title, subtitle } from "@/components/primitives";
 import WorldMap from "@/components/WorldMaps";
+import { useRouter } from "next/navigation";
+
 
 interface BreadcrumbsProps {
   selectedGroup: string | null;
@@ -76,11 +79,10 @@ const RegionLocationCard = ({
       {values.map((value) => (
         <div
           key={value}
-          className={`cursor-pointer flex items-center justify-center p-6 rounded-lg shadow-md transition-all duration-300 ${
-            selectedValue === value
+          className={`cursor-pointer flex items-center justify-center p-6 rounded-lg shadow-md transition-all duration-300 ${selectedValue === value
               ? "bg-primary-light border-2 border-primary text-primary font-bold"
               : "bg-gray-100 hover:bg-gray-200"
-          }`}
+            }`}
           role="button"
           onClick={() => onClick(value)}
         >
@@ -91,7 +93,27 @@ const RegionLocationCard = ({
   );
 };
 
-export default function Home() {
+const GreetingCard = () => {
+  return (
+    <section className="flex flex-col items-center gap-4 text-center">
+      <div className="inline-block max-w-xl">
+        <span className={title()}>Discover&nbsp;</span>
+        <span className={title({ color: "violet" })}>flavors&nbsp;</span>
+        <br />
+        <span className={title()}>from every corner of the world.</span>
+        <div className={subtitle({ class: "mt-4" })}>
+          Search, explore, and cook recipes by country, region, or dietary
+          style.
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+export default function Home({ slug }: { slug?: string[] }) {
+  const router = useRouter();
+
   const [filtersMetadata, setFiltersMetadata] =
     useState<FiltersMetadata | null>();
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -106,34 +128,83 @@ export default function Home() {
     getFiltersMetadata().then(setFiltersMetadata);
   }, []);
 
+  // Handle slug from URL
+  useEffect(() => {
+    if (!filtersMetadata) return;
+
+    const [group, subregion, country] = slug || [];
+    const filters: RecipeFilters = {};
+    const group_is_valid = group && Object.keys(filtersMetadata.regions).includes(group);
+    const subregion_is_valid = group_is_valid && subregion && Object.keys(filtersMetadata.regions[group]).includes(subregion);
+    const country_is_valid = subregion_is_valid && country && filtersMetadata.regions[group][subregion].includes(country);
+    if (group_is_valid) {
+      setSelectedGroup(group);
+      filters.cuisine_group = group;
+    }
+    if (subregion_is_valid) {
+      setSelectedSubRegion(subregion);
+      filters.cuisine_subregion = subregion;
+    }
+    if (country_is_valid) {
+      setSelectedCountry(country);
+      filters.cuisine_country = country;
+    }
+
+    setCurrentFilters(filters);
+    updateUrlState();
+
+  }, [slug, filtersMetadata]);
+
+  const updateUrlState = () => {
+    console.log(`selected group is ${selectedGroup}`)
+    if (!selectedGroup) {
+      window.history.replaceState(null, "", "/");
+      return;
+    }
+
+    let path = `/recipe/cuisine/${selectedGroup}`;
+    if (selectedSubRegion) path += `/${selectedSubRegion}`;
+    if (selectedCountry) path += `/${selectedCountry}`;
+
+    window.history.pushState(null, "", path);
+
+  }
+
+  useEffect(() => {
+    updateUrlState();
+  }, [selectedGroup, selectedSubRegion, selectedCountry, router]);
+
+
   const handleSearch = () => {
     setCurrentFilters((prev) => ({ ...prev, title: searchQuery }));
   };
 
-  const handleGroupClick = (group: string) => {
-    setSelectedGroup(group);
-    setSelectedSubRegion(null);
-    setCurrentFilters({ cuisine_group: group });
-  };
-
-  const handleSubRegionClick = (subregion: string) => {
-    if (!selectedGroup) return;
-    setSelectedSubRegion(subregion);
-    setCurrentFilters({
-      cuisine_group: selectedGroup,
-      cuisine_subregion: subregion,
-    });
-  };
-
-  const handleCountryClick = (country: string) => {
-    if (!selectedGroup || !selectedSubRegion) return;
-    setCurrentFilters({
-      cuisine_group: selectedGroup,
-      cuisine_subregion: selectedSubRegion,
-      cuisine_country: country,
-    });
-    setSelectedCountry(country);
-  };
+  const handleLevelSelect = (level: string, value: string) => {
+    if (level === "group") {
+      setSelectedGroup(value);
+      setSelectedSubRegion(null);
+      setSelectedCountry(null);
+      setCurrentFilters({ cuisine_group: value });
+    }
+    else if (level === "subregion") {
+      if (!selectedGroup) return;
+      setSelectedSubRegion(value);
+      setSelectedCountry(null);
+      setCurrentFilters({
+        cuisine_group: selectedGroup,
+        cuisine_subregion: value,
+      });
+    }
+    else if (level === "country") {
+      if (!selectedGroup || !selectedSubRegion) return;
+      setSelectedCountry(value);
+      setCurrentFilters({
+        cuisine_group: selectedGroup,
+        cuisine_subregion: selectedSubRegion,
+        cuisine_country: value,
+      });
+    }
+  }
 
   const handleBack = () => {
     setSelectedCountry(null);
@@ -152,6 +223,14 @@ export default function Home() {
     setSelectedCountry(null);
     setCurrentFilters({});
   };
+
+  if (!filtersMetadata) {
+    return (
+      <div className="flex flex-col items-center gap-6 py-8 md:py-10">
+        <GreetingCard />
+      </div>
+    );
+  }
 
   const groups = filtersMetadata
     ? Object.keys(filtersMetadata.regions).sort()
@@ -174,20 +253,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center gap-6 py-8 md:py-10">
+      <GreetingCard />
+      {/* <WorldMap /> */}
       <section className="flex flex-col items-center gap-4 text-center">
-        <div className="inline-block max-w-xl">
-          <span className={title()}>Discover&nbsp;</span>
-          <span className={title({ color: "violet" })}>flavors&nbsp;</span>
-          <br />
-          <span className={title()}>from every corner of the world.</span>
-          <div className={subtitle({ class: "mt-4" })}>
-            Search, explore, and cook recipes by country, region, or dietary
-            style.
-          </div>
-        </div>
-
-        <WorldMap />
-
         <div className="mt-4 w-full max-w-xl">
           <Input
             placeholder="Search recipes..."
@@ -203,9 +271,9 @@ export default function Home() {
         selectedCountry={selectedCountry}
         selectedGroup={selectedGroup}
         selectedSubRegion={selectedSubRegion}
-        onGroupClick={(group) => handleGroupClick(group)}
+        onGroupClick={(group) => handleLevelSelect("group", group)}
         onResetFilters={resetFilters}
-        onSubRegionClick={(subregion) => handleSubRegionClick(subregion)}
+        onSubRegionClick={(subregion) => handleLevelSelect("subregion", subregion)}
       />
 
       <Suspense fallback={<div>Loading...</div>}>
@@ -229,7 +297,7 @@ export default function Home() {
             <RegionLocationCard
               selectedValue={selectedGroup}
               values={groups}
-              onClick={handleGroupClick}
+              onClick={(value) => handleLevelSelect("group", value)}
             />
           )}
 
@@ -238,7 +306,7 @@ export default function Home() {
             <RegionLocationCard
               selectedValue={selectedSubRegion}
               values={subRegions}
-              onClick={handleSubRegionClick}
+              onClick={(value) => handleLevelSelect("subregion", value)}
             />
           )}
 
@@ -246,7 +314,7 @@ export default function Home() {
             <RegionLocationCard
               selectedValue={selectedCountry}
               values={countries}
-              onClick={handleCountryClick}
+              onClick={(value) => handleLevelSelect("country", value)}
             />
           )}
         </div>
