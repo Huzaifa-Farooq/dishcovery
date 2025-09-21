@@ -1,3 +1,5 @@
+import Home from "@/app/page";
+
 interface CuisinePageProps {
   params: Promise<{ slug: string[] }>;
 }
@@ -11,10 +13,6 @@ export default async function CuisinePage({ params }: CuisinePageProps) {
   const country = slug[2] || "";
 
   return (
-    <div>
-      {region}
-      {subregion}
-      {country}
-    </div>
+    <Home slug={slug} />
   );
 }
