@@ -28,8 +28,6 @@ export interface RecipeDetail {
   cuisine_group: string;
   cuisine_subregion: string;
   cuisine_country: string;
-  region?: string;
-  country?: string;
   ingredients: Ingredient[];
   instructions?: string[];
   utensils_used?: string[];
