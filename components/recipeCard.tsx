@@ -1,6 +1,6 @@
 import { Card, CardHeader, CardFooter } from "@heroui/card";
 import { Star } from "lucide-react";
-import { Link } from "@heroui/link";
+import Link from "next/link";
 import { BreadcrumbItem, Breadcrumbs } from "@heroui/breadcrumbs";
 import { Image } from "@heroui/image";
 
@@ -11,6 +11,11 @@ interface RecipeCardProps {
 }
 
 export const RecipeCard = ({ recipe }: RecipeCardProps) => {
+  const breadcrumbs = [
+    { label: recipe.cuisine_group, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}` },
+    { label: recipe.cuisine_subregion, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}` },
+    { label: recipe.cuisine_country, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}/${encodeURIComponent(recipe.cuisine_country)}` },
+  ];
   return (
     <Card
       key={recipe.id}
@@ -18,7 +23,7 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
       shadow="sm"
     >
       {/* Image */}
-      <Link color="foreground" href={`/recipe/${recipe.id}`}>
+      <Link color="foreground" href={`/recipe/${recipe.id}`} className="hover:underline">
         <div className="relative w-full h-48 overflow-hidden shadow-sm hover:shadow-md transition-all">
           {recipe.primary_image ? (
             <Image
@@ -43,9 +48,17 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
           </Link>
         </h2>
         <Breadcrumbs className="text-gray-500 text-xs">
-          <BreadcrumbItem>{recipe.cuisine_group}</BreadcrumbItem>
-          <BreadcrumbItem>{recipe.region}</BreadcrumbItem>
-          <BreadcrumbItem>{recipe.country}</BreadcrumbItem>
+          {breadcrumbs.map((crumb, index) => (
+            <BreadcrumbItem
+              key={index}
+              isDisabled={index === breadcrumbs.length - 1}
+              isCurrent={index === breadcrumbs.length - 1}
+            >
+              <Link color="foreground" href={crumb.href} className="hover:underline">
+                {crumb.label}
+              </Link>
+            </BreadcrumbItem>
+          ))}
         </Breadcrumbs>
       </CardHeader>
 
@@ -56,7 +69,7 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
       <CardFooter className="flex items-center justify-between">
         {/* Nutrition */}
         <p className="text-xs text-gray-500">
-          {recipe.calories ? `${recipe.calories} kcal` : "—"} •{" "}
+          {recipe.calories ? `${recipe.calories} kcal` : "-"} •{" "}
           {recipe.protein ? `${recipe.protein}g protein` : ""}
         </p>
 

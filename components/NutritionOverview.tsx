@@ -14,7 +14,7 @@ export const NutritionOverview = ({
   fat,
   carbohydrates,
 }: NutritionOverviewProps) => {
-  const format = (val?: number) => (val !== undefined ? val.toFixed(1) : "—");
+  const format = (val?: number) => (val !== undefined ? val.toFixed(1) : "-");
 
   const items = [
     {
