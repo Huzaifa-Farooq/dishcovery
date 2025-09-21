@@ -30,6 +30,7 @@ Users can explore world cuisines via interactive maps, dropdown filters, and det
   - Fat range
   - Carbohydrates range
 
+
 ### Detailed Recipe Profile
 - Image, title, cuisine, country, servings, time, rating.
 - Ingredients list with serving-size adjuster.
