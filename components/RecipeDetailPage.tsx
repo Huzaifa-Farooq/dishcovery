@@ -76,7 +76,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
               alt={recipe.title}
               className="w-full h-full object-cover rounded-2xl"
               src={
-                recipe.primary_image?.replace(/\/f_auto.*\/v1\//, "/v1/") || ""
+                recipe.primary_image?.replace(/\/f_auto.*\/v1\//, "/v1/") || undefined
               }
             />
             <div className="z-10 absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white rounded-2xl">
@@ -90,8 +90,8 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
             <div className="m-6 gap-4 flex flex-col">
               <Breadcrumbs>
                 <BreadcrumbItem>{recipe.cuisine_group}</BreadcrumbItem>
-                <BreadcrumbItem>{recipe.region}</BreadcrumbItem>
-                <BreadcrumbItem>{recipe.country}</BreadcrumbItem>
+                <BreadcrumbItem>{recipe.cuisine_subregion}</BreadcrumbItem>
+                <BreadcrumbItem>{recipe.cuisine_country}</BreadcrumbItem>
               </Breadcrumbs>
               {recipe.dietary_style && (
                 <Chip color="success">{recipe.dietary_style}</Chip>
@@ -250,7 +250,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                       Object.entries(
                         recipe.temporal_process.reduce(
                           (acc: Record<string, any[]>, step: any) => {
-                            const stage = step["Stage"] || "Unknown Stage";
+                            const stage = step["stage"] || "Unknown Stage";
 
                             if (!acc[stage]) acc[stage] = [];
                             acc[stage].push(step);
@@ -265,13 +265,13 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                         <ul className="border-l-2 border-primary pl-4 space-y-3">
                           {steps.map((step) => (
                             <li
-                              key={step["Process Number"]}
+                              key={step.process_number}
                               className="relative before:absolute"
                             >
                               <span className="font-medium">
-                                Step {step["Process Number"]}:
+                                Step {step.process_number}:
                               </span>{" "}
-                              {step["Description"]}
+                              {step.description}
                             </li>
                           ))}
                         </ul>
