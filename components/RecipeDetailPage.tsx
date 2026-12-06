@@ -18,6 +18,7 @@ import {
   GalleryVertical,
 } from "lucide-react";
 import React from "react";
+import Link from "next/link";
 
 import IngredientsTable from "./IngredientsDetailsTable";
 import NutritionalTable from "./NutritionalTable";
@@ -33,7 +34,6 @@ interface RecipeDetailProps {
 
 export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
   const scrollToRow = (index: number) => {
-    console.log("clicked");
     const element = document.getElementById(`ingredient-${index}`);
 
     if (element) {
@@ -42,6 +42,12 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
       setTimeout(() => element.classList.remove("highlight-row"), 1000);
     }
   };
+
+  const breadcrumbs = [
+    { label: recipe.cuisine_group, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}` },
+    { label: recipe.cuisine_subregion, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}` },
+    { label: recipe.cuisine_country, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}/${encodeURIComponent(recipe.cuisine_country)}` },
+  ];
 
   return (
     <div className="h-screen flex flex-col">
@@ -89,9 +95,17 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
           <div className="flex-1 flex flex-col gap-6">
             <div className="m-6 gap-4 flex flex-col">
               <Breadcrumbs>
-                <BreadcrumbItem>{recipe.cuisine_group}</BreadcrumbItem>
-                <BreadcrumbItem>{recipe.cuisine_subregion}</BreadcrumbItem>
-                <BreadcrumbItem>{recipe.cuisine_country}</BreadcrumbItem>
+                {breadcrumbs.map((crumb, index) => (
+                  <BreadcrumbItem
+                    key={index}
+                    isDisabled={index === breadcrumbs.length - 1}
+                    isCurrent={index === breadcrumbs.length - 1}
+                  >
+                    <Link color="foreground" href={crumb.href} className="hover:underline">
+                      {crumb.label}
+                    </Link>
+                  </BreadcrumbItem>
+                ))}
               </Breadcrumbs>
               {recipe.dietary_style && (
                 <Chip color="success">{recipe.dietary_style}</Chip>
@@ -238,7 +252,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
               <CardHeader>Temporal Process</CardHeader>
               <CardBody>
                 {recipe.temporal_process &&
-                recipe.temporal_process.length > 0 ? (
+                  recipe.temporal_process.length > 0 ? (
                   <Accordion
                     itemClasses={{
                       title: "cursor-pointer",

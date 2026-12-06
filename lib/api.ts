@@ -45,7 +45,7 @@ export const getRegions = async (): Promise<string[]> => {
   return data;
 };
 export const getdietrayStyles = async (): Promise<string[]> => {
-  const { data } = await api.get<string[]>("/dietry_styles");
+  const { data } = await api.get<string[]>("/dietary_styles");
 
   return data;
 };

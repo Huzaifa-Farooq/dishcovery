@@ -6,7 +6,7 @@ import { CookingPot } from "lucide-react";
 
 import { RecipeCard } from "./recipeCard";
 
-import { RecipeDetail, RecipeFilters, PaginatedRecipes } from "@/types/recipe";
+import { RecipeSummary, RecipeFilters, PaginatedRecipes } from "@/types/recipe";
 import { filterRecipes } from "@/lib/api";
 
 interface SearchResultsProps {
@@ -63,7 +63,7 @@ export const SearchResults = ({
       ) : recipes && recipes.items.length > 0 ? (
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {recipes.items.map((recipe: RecipeDetail) => (
+            {recipes.items.map((recipe: RecipeSummary) => (
               <RecipeCard key={recipe.recipe_id} recipe={recipe} />
             ))}
           </div>

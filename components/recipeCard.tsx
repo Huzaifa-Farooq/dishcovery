@@ -4,10 +4,10 @@ import Link from "next/link";
 import { BreadcrumbItem, Breadcrumbs } from "@heroui/breadcrumbs";
 import { Image } from "@heroui/image";
 
-import { RecipeDetail } from "@/types/recipe";
+import { RecipeSummary } from "@/types/recipe";
 
 interface RecipeCardProps {
-  recipe: RecipeDetail;
+  recipe: RecipeSummary;
 }
 
 export const RecipeCard = ({ recipe }: RecipeCardProps) => {
@@ -47,7 +47,7 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
             {recipe.title}
           </Link>
         </h2>
-        <Breadcrumbs className="text-gray-500 text-xs">
+        <Breadcrumbs className="text-gray-500 text-xs"> 
           {breadcrumbs.map((crumb, index) => (
             <BreadcrumbItem
               key={index}

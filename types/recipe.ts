@@ -20,7 +20,8 @@ export interface Nutrient {
   quantity?: number | null;
 }
 
-export interface RecipeDetail {
+
+export interface RecipeSummary {
   id: number;
   recipe_id: string;
   title: string;
@@ -28,30 +29,35 @@ export interface RecipeDetail {
   cuisine_group: string;
   cuisine_subregion: string;
   cuisine_country: string;
-  ingredients: Ingredient[];
-  instructions?: string[];
-  utensils_used?: string[];
-  temporal_process?: TemporalProcess[];
   cooking_time?: string;
   preparation_time?: string;
-  nutritional_profile?: Nutrient[];
+  
   calories?: number;
   protein?: number;
   fat?: number;
   carbohydrates?: number;
   servings?: string;
   dietary_style?: string;
-  source?: string;
   recipe_url?: string;
   rating_overall?: number;
   rating_count?: number;
   primary_image?: string;
+}
+
+export interface RecipeDetail extends RecipeSummary {
+  ingredients: Ingredient[];
+  instructions?: string[];
+  utensils_used?: string[];
+  temporal_process?: TemporalProcess[];
+  nutritional_profile?: Nutrient[];
+  source?: string;
   other_images?: string[];
 }
 
+
 export interface PaginatedRecipes {
+  items: RecipeSummary[];
   total: number;
-  items: RecipeDetail[];
   skip: number;
   limit: number;
 }
