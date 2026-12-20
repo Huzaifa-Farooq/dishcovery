@@ -138,7 +138,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                 {recipe.serving_quantity_max && (
                   <span className="flex items-center gap-1">
                     <Users className="w-4 h-4" />
-                    Servings: {recipe.serving_quantity_min} - {recipe.serving_quantity_max} "{recipe.serving_unit}"
+                    Servings: {recipe.serving_quantity_min} - {recipe.serving_quantity_max} &quot;{recipe.serving_unit}&quot;
                   </span>
                 )}
               </div>
