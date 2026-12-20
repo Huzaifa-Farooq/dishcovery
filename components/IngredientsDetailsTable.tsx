@@ -27,7 +27,7 @@ export default function IngredientsTable({
     if (!query) return ingredients;
 
     return ingredients.filter((ing) =>
-      ing.ingredient?.toLowerCase().includes(query.toLowerCase()),
+      ing.ingredient_name?.toLowerCase().includes(query.toLowerCase()),
     );
   }, [ingredients, query]);
 
@@ -56,14 +56,14 @@ export default function IngredientsTable({
         <TableBody emptyContent={"No rows to display."}>
           {filteredData.map((ing, i) => (
             <TableRow key={i} id={`ingredient-${i}`}>
-              <TableCell>{ing.ingredient}</TableCell>
+              <TableCell>{ing.ingredient_name}</TableCell>
               <TableCell>{ing.quantity || "-"}</TableCell>
               <TableCell>{ing.unit || "-"}</TableCell>
               <TableCell>{ing.state || "-"}</TableCell>
               <TableCell>{ing.energy_kcal || "-"}</TableCell>
-              <TableCell>{ing.carbohydrates || "-"}</TableCell>
+              <TableCell>{ing.carbs_g || "-"}</TableCell>
               <TableCell>{ing.protein_g || "-"}</TableCell>
-              <TableCell>{ing.total_lipid_fat_g || "-"}</TableCell>
+              <TableCell>{ing.fat_g || "-"}</TableCell>
             </TableRow>
           ))}
         </TableBody>

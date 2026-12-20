@@ -8,8 +8,8 @@ export default async function CuisinePage({ params }: CuisinePageProps) {
   const { slug } = await params;
 
   // hierarchy
-  const region = slug[0] || "";
-  const subregion = slug[1] || "";
+  const continent = slug[0] || "";
+  const region = slug[1] || "";
   const country = slug[2] || "";
 
   return (

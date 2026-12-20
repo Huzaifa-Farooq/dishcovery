@@ -16,9 +16,22 @@ export const listRecipes = async (
   skip = 0,
   limit = 10,
 ): Promise<PaginatedRecipes> => {
-  const { data } = await api.get<PaginatedRecipes>("/list", {
+  // there is no /list route in the API; /search without filters does the same job
+  const { data } = await api.get<PaginatedRecipes>("/search", {
     params: { skip, limit },
   });
+
+  return data;
+};
+
+export const getContinents = async (): Promise<string[]> => {
+  const { data } = await api.get<string[]>("/continents");
+
+  return data;
+};
+
+export const getRegions = async (): Promise<string[]> => {
+  const { data } = await api.get<string[]>("/regions");
 
   return data;
 };
@@ -39,16 +52,12 @@ export const filterRecipes = async (
   return data;
 };
 
-export const getRegions = async (): Promise<string[]> => {
-  const { data } = await api.get<string[]>("/regions");
-
-  return data;
-};
 export const getdietrayStyles = async (): Promise<string[]> => {
   const { data } = await api.get<string[]>("/dietary_styles");
 
   return data;
 };
+
 export const getCountries = async (region?: string): Promise<string[]> => {
   const { data } = await api.get<string[]>("/countries", {
     params: { region },

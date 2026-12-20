@@ -53,7 +53,7 @@ export const IngredientCard: React.FC<IngredientCardProps> = ({
   ingredient,
   index,
 }) => {
-  const name = ingredient.ingredient || `Ingredient ${index + 1}`;
+  const name = ingredient.ingredient_name || `Ingredient ${index + 1}`;
   const details = [
     ingredient.quantity,
     ingredient.unit,

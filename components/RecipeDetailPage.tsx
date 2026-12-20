@@ -43,28 +43,41 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
     }
   };
 
-  const breadcrumbs = [
-    { label: recipe.cuisine_group, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}` },
-    { label: recipe.cuisine_subregion, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}` },
-    { label: recipe.cuisine_country, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}/${encodeURIComponent(recipe.cuisine_country)}` },
-  ];
+  const breadcrumbs = [];
+  let crumbUrl = "/recipe/cuisine";
+
+  for (const crumb of [
+    recipe.continent,
+    recipe.region,
+    recipe.country,
+  ]) {
+    if (!crumb) continue;
+
+    crumbUrl += `/${encodeURIComponent(crumb)}`;
+
+    breadcrumbs.push({
+      label: crumb,
+      href: crumbUrl,
+    });
+  }
+
 
   return (
     <div className="h-screen flex flex-col">
       <div className="px-6 mb-6">
         {/* Title */}
-        <h1 className="text-3xl lg:text-4xl font-bold">{recipe.title}</h1>
+        <h1 className="text-3xl lg:text-4xl font-bold">{recipe.recipe_name}</h1>
 
         {/* Rating as a subline */}
         <div className="flex items-center gap-2 mt-2 text-gray-600 text-sm">
           <div className="flex items-center gap-1 text-yellow-500">
             <Star className="w-4 h-4 fill" />
             <span className="font-medium">
-              {recipe.rating_overall?.toFixed(1) || "0"}
+              {recipe.rating?.total_ratings?.toFixed(1) || "0"}
             </span>
           </div>
           <span className="text-gray-500">
-            ({recipe.rating_count || 0} ratings)
+            ({recipe.rating?.total_ratings || 0} ratings)
           </span>
         </div>
       </div>
@@ -79,14 +92,12 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
           <div className="relative w-11/12 lg:w-1/3 h-[250px] lg:h-auto aspect-[4/3]">
             <Image
               isBlurred
-              alt={recipe.title}
+              alt={recipe.recipe_name}
               className="w-full h-full object-cover rounded-2xl"
-              src={
-                recipe.primary_image?.replace(/\/f_auto.*\/v1\//, "/v1/") || undefined
-              }
+              src={recipe.primary_image || undefined}
             />
             <div className="z-10 absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white rounded-2xl">
-              <h1 className="text-3xl font-bold">{recipe.title}</h1>
+              <h1 className="text-3xl font-bold">{recipe.recipe_name}</h1>
               {/* <p className="opacity-90 mt-2">{recipe.description}</p> */}
             </div>
           </div>
@@ -112,22 +123,22 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
               )}
 
               <div className="grid grid-cols-2 gap-3 text-gray-600 text-sm mt-4 max-w-sm">
-                {recipe.preparation_time && (
+                {recipe.preparation_time_minutes && (
                   <span className="flex items-center gap-1">
                     <Clock className="w-4 h-4" />
-                    Prep: {recipe.preparation_time} min
+                    Prep: {recipe.preparation_time_minutes} min
                   </span>
                 )}
-                {recipe.cooking_time && (
+                {recipe.cooking_time_minutes && (
                   <span className="flex items-center gap-1">
                     <Clock className="w-4 h-4" />
-                    Cook: {recipe.cooking_time} min
+                    Cook: {recipe.cooking_time_minutes} min
                   </span>
                 )}
-                {recipe.servings && (
+                {recipe.serving_quantity_max && (
                   <span className="flex items-center gap-1">
                     <Users className="w-4 h-4" />
-                    Servings: {recipe.servings}
+                    Servings: {recipe.serving_quantity_min} - {recipe.serving_quantity_max} "{recipe.serving_unit}"
                   </span>
                 )}
               </div>
@@ -230,9 +241,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
               <CardBody>
                 <ol className="list-decimal list-inside space-y-3">
                   {recipe.instructions?.map((step, i) => {
-                    const cleanStep = step.replace(/^\d+[\.\)]\s*/, "");
-
-                    return <li key={i}>{cleanStep}</li>;
+                    return <li key={step.step_no}>{step.text}</li>;
                   })}
                 </ol>
               </CardBody>
@@ -279,11 +288,11 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
                         <ul className="border-l-2 border-primary pl-4 space-y-3">
                           {steps.map((step) => (
                             <li
-                              key={step.process_number}
+                              key={step.step_no}
                               className="relative before:absolute"
                             >
                               <span className="font-medium">
-                                Step {step.process_number}:
+                                Step {step.step_no}:
                               </span>{" "}
                               {step.description}
                             </li>
@@ -311,9 +320,9 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
             <Card className="m-6">
               <CardHeader>Utensils Used</CardHeader>
               <CardBody>
-                {recipe.utensils_used?.length ? (
+                {recipe.utensils?.length ? (
                   <div className="flex flex-wrap gap-2">
-                    {recipe.utensils_used.map((ut, i) => (
+                    {recipe.utensils.map((ut, i) => (
                       <Chip key={i}>{ut}</Chip>
                     ))}
                   </div>
@@ -336,8 +345,8 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
             <Card className="m-6">
               <CardHeader>Nutritional Profile</CardHeader>
               <CardBody>
-                {recipe.nutritional_profile?.length ? (
-                  <NutritionalTable data={recipe.nutritional_profile} />
+                {recipe.nutrition?.length ? (
+                  <NutritionalTable data={recipe.nutrition} />
                 ) : null}
               </CardBody>
             </Card>
@@ -354,7 +363,7 @@ export default function RecipeDetailPage({ recipe }: RecipeDetailProps) {
           >
             <div className="p-6">
               <div className="max-w-4xl gap-4">
-                <RecipeGallery images={recipe.other_images} />
+                <RecipeGallery images={recipe.other_images || []} />
               </div>
             </div>
           </Tab>

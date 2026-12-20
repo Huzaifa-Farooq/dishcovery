@@ -21,41 +21,41 @@ import { useRouter } from "next/navigation";
 
 
 interface BreadcrumbsProps {
-  selectedGroup: string | null;
-  selectedSubRegion: string | null;
+  selectedContinent: string | null;
+  selectedRegion: string | null;
   selectedCountry: string | null;
   onResetFilters: () => void;
-  onGroupClick: (group: string) => void;
-  onSubRegionClick: (subregion: string) => void;
+  onContinentClick: (continent: string) => void;
+  onRegionClick: (region: string) => void;
 }
 
 const Breadcrumbs = ({
-  selectedGroup,
-  selectedSubRegion,
+  selectedContinent,
+  selectedRegion,
   selectedCountry,
   onResetFilters,
-  onGroupClick,
-  onSubRegionClick,
+  onContinentClick,
+  onRegionClick,
 }: BreadcrumbsProps) => {
   return (
     <HeroBreadcrumbs>
       <BreadcrumbItem isCurrent={false} onPress={onResetFilters}>
-        All Groups
+        All Continents
       </BreadcrumbItem>
-      {selectedGroup && (
+      {selectedContinent && (
         <BreadcrumbItem
-          isCurrent={!selectedSubRegion && !selectedCountry}
-          onPress={() => onGroupClick(selectedGroup)}
+          isCurrent={!selectedRegion && !selectedCountry}
+          onPress={() => onContinentClick(selectedContinent)}
         >
-          {selectedGroup}
+          {selectedContinent}
         </BreadcrumbItem>
       )}
-      {selectedSubRegion && (
+      {selectedRegion && (
         <BreadcrumbItem
           isCurrent={!selectedCountry}
-          onPress={() => onSubRegionClick(selectedSubRegion)}
+          onPress={() => onRegionClick(selectedRegion)}
         >
-          {selectedSubRegion}
+          {selectedRegion}
         </BreadcrumbItem>
       )}
       {selectedCountry && (
@@ -117,8 +117,8 @@ export default function Home({ slug }: { slug?: string[] }) {
   const [filtersMetadata, setFiltersMetadata] =
     useState<FiltersMetadata | null>();
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
-  const [selectedSubRegion, setSelectedSubRegion] = useState<string | null>(
+  const [selectedContinent, setSelectedContinent] = useState<string | null>(null);
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(
     null,
   );
   const [currentFilters, setCurrentFilters] = useState<RecipeFilters>({});
@@ -132,22 +132,22 @@ export default function Home({ slug }: { slug?: string[] }) {
   useEffect(() => {
     if (!filtersMetadata) return;
 
-    const [group, subregion, country] = slug || [];
+    const [continent, region, country] = slug || [];
     const filters: RecipeFilters = {};
-    const group_is_valid = group && Object.keys(filtersMetadata.regions).includes(group);
-    const subregion_is_valid = group_is_valid && subregion && Object.keys(filtersMetadata.regions[group]).includes(subregion);
-    const country_is_valid = subregion_is_valid && country && filtersMetadata.regions[group][subregion].includes(country);
-    if (group_is_valid) {
-      setSelectedGroup(group);
-      filters.cuisine_group = group;
+    const continentIsValid = continent && Object.keys(filtersMetadata.regions).includes(continent);
+    const regionIsValid = continentIsValid && region && Object.keys(filtersMetadata.regions[continent]).includes(region);
+    const countryIsValid = regionIsValid && country && filtersMetadata.regions[continent][region].includes(country);
+    if (continentIsValid) {
+      setSelectedContinent(continent);
+      filters.continent = continent;
     }
-    if (subregion_is_valid) {
-      setSelectedSubRegion(subregion);
-      filters.cuisine_subregion = subregion;
+    if (regionIsValid) {
+      setSelectedRegion(region);
+      filters.region = region;
     }
-    if (country_is_valid) {
+    if (countryIsValid) {
       setSelectedCountry(country);
-      filters.cuisine_country = country;
+      filters.country = country;
     }
 
     setCurrentFilters(filters);
@@ -156,14 +156,14 @@ export default function Home({ slug }: { slug?: string[] }) {
   }, [slug, filtersMetadata]);
 
   const updateUrlState = () => {
-    console.log(`selected group is ${selectedGroup}`)
-    if (!selectedGroup) {
+    console.log(`selected continent is ${selectedContinent}`)
+    if (!selectedContinent) {
       window.history.replaceState(null, "", "/");
       return;
     }
 
-    let path = `/recipe/cuisine/${selectedGroup}`;
-    if (selectedSubRegion) path += `/${selectedSubRegion}`;
+    let path = `/recipe/cuisine/${selectedContinent}`;
+    if (selectedRegion) path += `/${selectedRegion}`;
     if (selectedCountry) path += `/${selectedCountry}`;
 
     window.history.pushState(null, "", path);
@@ -172,54 +172,54 @@ export default function Home({ slug }: { slug?: string[] }) {
 
   useEffect(() => {
     updateUrlState();
-  }, [selectedGroup, selectedSubRegion, selectedCountry, router]);
+  }, [selectedContinent, selectedRegion, selectedCountry, router]);
 
 
   const handleSearch = () => {
-    setCurrentFilters((prev) => ({ ...prev, title: searchQuery }));
+    setCurrentFilters((prev) => ({ ...prev, recipe_name: searchQuery }));
   };
 
   const handleLevelSelect = (level: string, value: string) => {
-    if (level === "group") {
-      setSelectedGroup(value);
-      setSelectedSubRegion(null);
+    if (level === "continent") {
+      setSelectedContinent(value);
+      setSelectedRegion(null);
       setSelectedCountry(null);
-      setCurrentFilters({ cuisine_group: value });
+      setCurrentFilters({ continent: value });
     }
-    else if (level === "subregion") {
-      if (!selectedGroup) return;
-      setSelectedSubRegion(value);
+    else if (level === "region") {
+      if (!selectedContinent) return;
+      setSelectedRegion(value);
       setSelectedCountry(null);
       setCurrentFilters({
-        cuisine_group: selectedGroup,
-        cuisine_subregion: value,
+        continent: selectedContinent,
+        region: value,
       });
     }
     else if (level === "country") {
-      if (!selectedGroup || !selectedSubRegion) return;
+      if (!selectedContinent || !selectedRegion) return;
       setSelectedCountry(value);
       setCurrentFilters({
-        cuisine_group: selectedGroup,
-        cuisine_subregion: selectedSubRegion,
-        cuisine_country: value,
+        continent: selectedContinent,
+        region: selectedRegion,
+        country: value,
       });
     }
   }
 
   const handleBack = () => {
     setSelectedCountry(null);
-    if (selectedSubRegion) {
-      setSelectedSubRegion(null);
-      setCurrentFilters({ cuisine_group: selectedGroup! });
-    } else if (selectedGroup) {
-      setSelectedGroup(null);
+    if (selectedRegion) {
+      setSelectedRegion(null);
+      setCurrentFilters({ continent: selectedContinent! });
+    } else if (selectedContinent) {
+      setSelectedContinent(null);
       setCurrentFilters({});
     }
   };
 
   const resetFilters = () => {
-    setSelectedGroup(null);
-    setSelectedSubRegion(null);
+    setSelectedContinent(null);
+    setSelectedRegion(null);
     setSelectedCountry(null);
     setCurrentFilters({});
   };
@@ -232,16 +232,16 @@ export default function Home({ slug }: { slug?: string[] }) {
     );
   }
 
-  const groups = filtersMetadata
+  const continents = filtersMetadata
     ? Object.keys(filtersMetadata.regions).sort()
     : [];
-  const subRegions =
-    selectedGroup && filtersMetadata
-      ? Object.keys(filtersMetadata.regions[selectedGroup])
+  const regions =
+    selectedContinent && filtersMetadata
+      ? Object.keys(filtersMetadata.regions[selectedContinent])
       : [];
   const countries =
-    selectedGroup && selectedSubRegion && filtersMetadata
-      ? filtersMetadata.regions[selectedGroup][selectedSubRegion]
+    selectedContinent && selectedRegion && filtersMetadata
+      ? filtersMetadata.regions[selectedContinent][selectedRegion]
       : [];
 
   // Example images (replace with real URLs if available)
@@ -269,17 +269,17 @@ export default function Home({ slug }: { slug?: string[] }) {
 
       <Breadcrumbs
         selectedCountry={selectedCountry}
-        selectedGroup={selectedGroup}
-        selectedSubRegion={selectedSubRegion}
-        onGroupClick={(group) => handleLevelSelect("group", group)}
+        selectedContinent={selectedContinent}
+        selectedRegion={selectedRegion}
+        onContinentClick={(continent) => handleLevelSelect("continent", continent)}
         onResetFilters={resetFilters}
-        onSubRegionClick={(subregion) => handleLevelSelect("subregion", subregion)}
+        onRegionClick={(region) => handleLevelSelect("region", region)}
       />
 
       <Suspense fallback={<div>Loading...</div>}>
         <div className="w-full max-w-5xl">
           {/* Back Button */}
-          {(selectedGroup || selectedSubRegion) && (
+          {(selectedContinent || selectedRegion) && (
             <div className="flex mb-2">
               <Button
                 size="sm"
@@ -292,25 +292,25 @@ export default function Home({ slug }: { slug?: string[] }) {
             </div>
           )}
 
-          {/* Group Cards */}
-          {!selectedGroup && (
+          {/* Continent Cards */}
+          {!selectedContinent && (
             <RegionLocationCard
-              selectedValue={selectedGroup}
-              values={groups}
-              onClick={(value) => handleLevelSelect("group", value)}
+              selectedValue={selectedContinent}
+              values={continents}
+              onClick={(value) => handleLevelSelect("continent", value)}
             />
           )}
 
-          {/* Sub-Region Cards */}
-          {selectedGroup && !selectedSubRegion && (
+          {/* Region Cards */}
+          {selectedContinent && !selectedRegion && (
             <RegionLocationCard
-              selectedValue={selectedSubRegion}
-              values={subRegions}
-              onClick={(value) => handleLevelSelect("subregion", value)}
+              selectedValue={selectedRegion}
+              values={regions}
+              onClick={(value) => handleLevelSelect("region", value)}
             />
           )}
 
-          {selectedGroup && selectedSubRegion && (
+          {selectedContinent && selectedRegion && (
             <RegionLocationCard
               selectedValue={selectedCountry}
               values={countries}

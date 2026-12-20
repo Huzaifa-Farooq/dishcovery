@@ -11,25 +11,38 @@ interface RecipeCardProps {
 }
 
 export const RecipeCard = ({ recipe }: RecipeCardProps) => {
-  const breadcrumbs = [
-    { label: recipe.cuisine_group, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}` },
-    { label: recipe.cuisine_subregion, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}` },
-    { label: recipe.cuisine_country, href: `/recipe/cuisine/${encodeURIComponent(recipe.cuisine_group)}/${encodeURIComponent(recipe.cuisine_subregion)}/${encodeURIComponent(recipe.cuisine_country)}` },
-  ];
+  const breadcrumbs = [];
+  let crumbUrl = "/recipe/cuisine";
+
+  for (const crumb of [
+    recipe.continent,
+    recipe.region,
+    recipe.country,
+  ]) {
+    if (!crumb) continue;
+
+    crumbUrl += `/${encodeURIComponent(crumb)}`;
+
+    breadcrumbs.push({
+      label: crumb,
+      href: crumbUrl,
+    });
+  }
+
   return (
     <Card
-      key={recipe.id}
+      key={recipe.recipe_id}
       className="rounded-2xl overflow-hidden transition-all max-w-xs shadow-lg hover:shadow-xl"
       shadow="sm"
     >
       {/* Image */}
-      <Link color="foreground" href={`/recipe/${recipe.id}`} className="hover:underline">
+      <Link color="foreground" href={`/recipe/${recipe.recipe_id}`} className="hover:underline">
         <div className="relative w-full h-48 overflow-hidden shadow-sm hover:shadow-md transition-all">
           {recipe.primary_image ? (
             <Image
               isBlurred
               isZoomed
-              alt={recipe.title}
+              alt={recipe.recipe_name}
               src={recipe.primary_image}
             />
           ) : (
@@ -43,8 +56,8 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
       {/* Card Content */}
       <CardHeader className="flex flex-col items-start gap-1">
         <h2 className="text-lg font-semibold">
-          <Link color="foreground" href={"/recipe/" + recipe.id}>
-            {recipe.title}
+          <Link color="foreground" href={"/recipe/" + recipe.recipe_id}>
+            {recipe.recipe_name}
           </Link>
         </h2>
         <Breadcrumbs className="text-gray-500 text-xs"> 
@@ -69,16 +82,16 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
       <CardFooter className="flex items-center justify-between">
         {/* Nutrition */}
         <p className="text-xs text-gray-500">
-          {recipe.calories ? `${recipe.calories} kcal` : "-"} •{" "}
-          {recipe.protein ? `${recipe.protein}g protein` : ""}
+          {recipe.calories_total ? `${recipe.calories_total} kcal` : "-"} •{" "}
+          {recipe.protein_g_total ? `${recipe.protein_g_total}g protein` : ""}
         </p>
 
         {/* Rating */}
         <div className="flex items-center gap-1 text-red-500">
           <Star className="w-4 h-4 fill-current" />
           <span className="text-xs">
-            {recipe.rating_overall
-              ? `${recipe.rating_overall.toFixed(1)} (${recipe.rating_count})`
+            {recipe.rating
+              ? `${recipe.rating.average_rating?.toFixed(1) || 0} (${recipe.rating.total_ratings || 0})`
               : "0 (0)"}
           </span>
         </div>

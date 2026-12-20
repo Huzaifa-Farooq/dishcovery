@@ -7,7 +7,7 @@ import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 
-import { FiltersMetadata, RecipeFilters } from "@/types/recipe";
+import { FiltersMetadata, RecipeFilters, SortField, SORT_OPTIONS } from "@/types/recipe";
 import { SearchIcon } from "@/components/icons";
 
 interface FiltersPanelProps {
@@ -22,12 +22,12 @@ export const FiltersPanel = ({
   const router = useRouter();
   const pathname = usePathname();
 
-  const [subRegions, setSubRegions] = useState<string[]>([]);
+  const [regions, setRegions] = useState<string[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
   const [dietaryStyles, setDietaryStyles] = useState<string[]>([]);
 
+  const [selectedContinent, setSelectedContinent] = useState<string>("");
   const [selectedRegion, setSelectedRegion] = useState<string>("");
-  const [selectedSubregion, setSelectedSubregion] = useState<string>("");
   const [selectedCountry, setSelectedCountry] = useState<string | null>("");
   const [selectedDiet, setSelectedDiet] = useState<string | null>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -35,13 +35,19 @@ export const FiltersPanel = ({
   const [protein, setProtein] = useState<[number, number]>([0, 0]);
   const [fat, setFat] = useState<[number, number]>([0, 0]);
   const [carbHyd, setCarbHyd] = useState<[number, number]>([0, 0]);
+  const TIME_MAX = 240;
+  const [cookingTime, setCookingTime] = useState<[number, number]>([0, TIME_MAX]);
+  const [prepTime, setPrepTime] = useState<[number, number]>([0, TIME_MAX]);
+  const [sortBy, setSortBy] = useState<SortField | "">("");
+  const [descending, setDescending] = useState<boolean>(false);
+
 
   useEffect(() => {
-    setSelectedRegion(currentFilters.cuisine_group || "");
-    setSelectedSubregion(currentFilters.cuisine_subregion || "");
-    setSelectedCountry(currentFilters.cuisine_country || "");
+    setSelectedContinent(currentFilters.continent || "");
+    setSelectedRegion(currentFilters.region || "");
+    setSelectedCountry(currentFilters.country || "");
     setSelectedDiet(currentFilters.dietary_style || "");
-    setSearchQuery(currentFilters.title || "");
+    setSearchQuery(currentFilters.recipe_name || "");
     setCalories([
       currentFilters.min_calories || 0,
       currentFilters.max_calories || 0,
@@ -52,6 +58,16 @@ export const FiltersPanel = ({
     ]);
     setFat([currentFilters.min_fat || 0, currentFilters.max_fat || 0]);
     setCarbHyd([currentFilters.min_carb || 0, currentFilters.max_carb || 0]);
+    setCookingTime([
+      currentFilters.min_cooking_time ?? 0,
+      currentFilters.max_cooking_time ?? TIME_MAX,
+    ]);
+    setPrepTime([
+      currentFilters.min_prep_time ?? 0,
+      currentFilters.max_prep_time ?? TIME_MAX,
+    ]);
+    setSortBy(currentFilters.sort_by ?? "");
+    setDescending(currentFilters.descending ?? false);
   }, [currentFilters]);
 
   // Load metadata
@@ -59,45 +75,45 @@ export const FiltersPanel = ({
     if (filtersMetadata) {
       setDietaryStyles(filtersMetadata.dietary_styles.sort());
 
-      if (selectedRegion && selectedRegion in filtersMetadata.regions) {
-        setSubRegions(Object.keys(filtersMetadata.regions[selectedRegion]));
+      if (selectedContinent && selectedContinent in filtersMetadata.regions) {
+        setRegions(Object.keys(filtersMetadata.regions[selectedContinent]));
         if (
-          selectedSubregion &&
-          selectedSubregion in filtersMetadata.regions[selectedRegion]
+          selectedRegion &&
+          selectedRegion in filtersMetadata.regions[selectedContinent]
         ) {
           setCountries(
-            filtersMetadata.regions[selectedRegion][selectedSubregion].sort(),
+            filtersMetadata.regions[selectedContinent][selectedRegion].sort(),
           );
         }
       }
     }
-  }, [filtersMetadata, selectedRegion, selectedSubregion]);
+  }, [filtersMetadata, selectedContinent, selectedRegion]);
 
-  const handleRegionChange = (region: string) => {
-    setSelectedRegion(region);
-    setSelectedSubregion("");
+  const handleContinentChange = (continent: string) => {
+    setSelectedContinent(continent);
+    setSelectedRegion("");
     setSelectedCountry("");
 
-    if (filtersMetadata && region in filtersMetadata.regions) {
-      const subsRegions = Object.keys(filtersMetadata.regions[region]);
+    if (filtersMetadata && continent in filtersMetadata.regions) {
+      const regionNames = Object.keys(filtersMetadata.regions[continent]);
 
-      setSubRegions(subsRegions.sort());
+      setRegions(regionNames.sort());
       setCountries([]);
     } else {
-      setSubRegions([]);
+      setRegions([]);
       setCountries([]);
     }
   };
 
-  const handleSubRegionChange = (subregion: string) => {
-    setSelectedSubregion(subregion);
+  const handleRegionChange = (region: string) => {
+    setSelectedRegion(region);
     setSelectedCountry("");
 
     if (
-      selectedRegion &&
-      filtersMetadata?.regions[selectedRegion]?.[subregion]
+      selectedContinent &&
+      filtersMetadata?.regions[selectedContinent]?.[region]
     ) {
-      setCountries(filtersMetadata.regions[selectedRegion][subregion].sort());
+      setCountries(filtersMetadata.regions[selectedContinent][region].sort());
     } else {
       setCountries([]);
     }
@@ -106,8 +122,8 @@ export const FiltersPanel = ({
   const handleApplyFilters = () => {
     const params = new URLSearchParams();
 
+    if (selectedContinent) params.set("continent", selectedContinent);
     if (selectedRegion) params.set("region", selectedRegion);
-    if (selectedSubregion) params.set("sub_region", selectedSubregion);
     if (selectedCountry) params.set("country", selectedCountry);
     if (selectedDiet) params.set("dietary_style", selectedDiet);
     if (searchQuery) params.set("q", searchQuery);
@@ -125,10 +141,31 @@ export const FiltersPanel = ({
       params.set("max_carb", String(carbHyd[1]));
     }
 
+    if (cookingTime[0] > 0) {
+      params.set("min_cooking_time", String(cookingTime[0]))
+    }
+
+    if (cookingTime[1] < TIME_MAX){
+      params.set("max_cooking_time", String(cookingTime[1]))
+    }
+    if (prepTime[0] > 0){
+      params.set("min_prep_time", String(prepTime[0]))
+    }
+    if (prepTime[1] < TIME_MAX) {
+      params.set("max_prep_time", String(prepTime[1]))
+    }
+
+    if (sortBy) {
+      params.set("sort_by", sortBy);
+      if (descending) {
+        params.set("descending", "true")
+      }
+    }
+
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const regions = filtersMetadata
+  const continents = filtersMetadata
     ? Object.keys(filtersMetadata.regions).sort()
     : [];
 
@@ -158,6 +195,19 @@ export const FiltersPanel = ({
       <div className="max-w-4xl w-full bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
         <div className="grid lg:grid-cols-3 gap-4">
           <Autocomplete
+            label="Select Continent"
+            placeholder="Any"
+            selectedKey={selectedContinent}
+            onSelectionChange={(key) => {
+              handleContinentChange(key as string);
+            }}
+          >
+            {continents.map((continent) => (
+              <AutocompleteItem key={continent}>{continent}</AutocompleteItem>
+            ))}
+          </Autocomplete>
+
+          <Autocomplete
             label="Select Region"
             placeholder="Any"
             selectedKey={selectedRegion}
@@ -167,19 +217,6 @@ export const FiltersPanel = ({
           >
             {regions.map((region) => (
               <AutocompleteItem key={region}>{region}</AutocompleteItem>
-            ))}
-          </Autocomplete>
-
-          <Autocomplete
-            label="Select Sub-Region"
-            placeholder="Any"
-            selectedKey={selectedSubregion}
-            onSelectionChange={(key) => {
-              handleSubRegionChange(key as string);
-            }}
-          >
-            {subRegions.map((subRregion) => (
-              <AutocompleteItem key={subRregion}>{subRregion}</AutocompleteItem>
             ))}
           </Autocomplete>
 
@@ -248,6 +285,40 @@ export const FiltersPanel = ({
             value={carbHyd}
             onChange={(value) => setCarbHyd(value as [number, number])}
           />
+          <Slider
+            label="Cooking time (min)"
+            maxValue={TIME_MAX}
+            minValue={0}
+            size="sm"
+            step={5}
+            value={cookingTime}
+            onChange={(value) => setCookingTime(value as [number, number])}
+          />
+
+          <Slider
+            label="Preparation time (min)"
+            maxValue={TIME_MAX}
+            minValue={0}
+            size="sm"
+            step={5}
+            value={prepTime}
+            onChange={(value) => setPrepTime(value as [number, number])}
+          />
+
+          <Autocomplete
+            label="Sort by"
+            placeholder="Default"
+            selectedKey={sortBy}
+            onSelectionChange={(key) => setSortBy((key as SortField) ?? "")}
+          >
+            {SORT_OPTIONS.map((option) => (
+              <AutocompleteItem key={option.key}>{option.label}</AutocompleteItem>
+            ))}
+          </Autocomplete>
+
+          <Button variant="flat" onPress={() => setDescending((d) => !d)}>
+            {descending ? "Descending" : "Ascending"}
+          </Button>
 
           <div className="col-span-full flex justify-center mt-4">
             <Button onPress={handleApplyFilters}>Search Recipes</Button>

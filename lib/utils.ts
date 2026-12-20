@@ -1,37 +1,55 @@
-import { RecipeFilters } from "@/types/recipe";
+import { RecipeFilters, SORT_OPTIONS } from "@/types/recipe";
 
 export const parseSearchParams = (
   searchParams: URLSearchParams,
 ): RecipeFilters => {
-  return {
-    cuisine_group: searchParams.get("region") || undefined,
-    cuisine_subregion: searchParams.get("sub_region") || undefined,
-    cuisine_country: searchParams.get("country") || undefined,
-    dietary_style: searchParams.get("dietary_style") || undefined,
-    title: searchParams.get("q") || undefined,
-    min_calories: searchParams.get("min_calories")
-      ? Number(searchParams.get("min_calories"))
-      : undefined,
-    max_calories: searchParams.get("max_calories")
-      ? Number(searchParams.get("max_calories"))
-      : undefined,
-    min_protein: searchParams.get("min_protein")
-      ? Number(searchParams.get("min_protein"))
-      : undefined,
-    max_protein: searchParams.get("max_protein")
-      ? Number(searchParams.get("max_protein"))
-      : undefined,
-    min_fat: searchParams.get("min_fat")
-      ? Number(searchParams.get("min_fat"))
-      : undefined,
-    max_fat: searchParams.get("max_fat")
-      ? Number(searchParams.get("max_fat"))
-      : undefined,
-    min_carb: searchParams.get("min_carb")
-      ? Number(searchParams.get("min_carb"))
-      : undefined,
-    max_carb: searchParams.get("max_carb")
-      ? Number(searchParams.get("max_carb"))
-      : undefined,
+  const text = (key: string) => searchParams.get(key) || undefined;
+
+  const num = (key: string) => {
+    const value = searchParams.get(key);
+    if (value === null || value.trim() === "") return undefined;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
   };
+
+  return {
+    continent: text("continent"),
+    region: text("region"),
+    country: text("country"),
+    cuisine: text("cuisine"),
+    dietary_style: text("dietary_style"),
+    recipe_name: text("q"),
+    min_calories: num("min_calories"),
+    max_calories: num("max_calories"),
+    min_protein: num("min_protein"),
+    max_protein: num("max_protein"),
+    min_fat: num("min_fat"),
+    max_fat: num("max_fat"),
+    min_carb: num("min_carb"),
+    max_carb: num("max_carb"),
+    min_cooking_time: num("min_cooking_time"),
+    max_cooking_time: num("max_cooking_time"),
+    min_prep_time: num("min_prep_time"),
+    max_prep_time: num("max_prep_time"),
+    sort_by: SORT_OPTIONS.find((o) => o.key === searchParams.get("sort_by"))?.key,
+    descending: searchParams.get("descending") === "true" ? true : undefined,
+  };
+};
+
+
+export const formatMinutes = (minutes?: number | null): string | null => {
+  if (minutes == null || minutes <= 0) return null;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h ? `${h} h` : "", m ? `${m} min` : ""].filter(Boolean).join(" ");
+};
+
+export const formatServings = (
+  min?: number | null,
+  max?: number | null,
+  unit?: string | null,
+): string | null => {
+  if (min == null && max == null) return null;
+  const range = min != null && max != null && min !== max ? `${min}–${max}` : `${min ?? max}`;
+  return unit ? `${range} ${unit}` : range;
 };

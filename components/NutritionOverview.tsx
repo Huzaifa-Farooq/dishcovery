@@ -2,42 +2,43 @@ import { Card, CardHeader, CardBody } from "@heroui/card";
 import { Flame, Droplet, BarChart2 } from "lucide-react";
 
 interface NutritionOverviewProps {
-  calories?: number;
-  protein?: number;
-  fat?: number;
-  carbohydrates?: number;
+  calories_total: number | null;
+  protein_g_total?: number | null;
+  fat_g_total?: number | null;
+  carbs_g_total?: number | null;
 }
 
+
 export const NutritionOverview = ({
-  calories,
-  protein,
-  fat,
-  carbohydrates,
+  calories_total,
+  protein_g_total,
+  fat_g_total,
+  carbs_g_total,
 }: NutritionOverviewProps) => {
   const format = (val?: number) => (val !== undefined ? val.toFixed(1) : "-");
 
   const items = [
     {
       label: "Calories",
-      value: format(calories),
+      value: format(calories_total || undefined),
       icon: <Flame className="w-5 h-5 text-red-500" />,
       unit: "kcal",
     },
     {
       label: "Protein",
-      value: format(protein),
+      value: format(protein_g_total || undefined),
       icon: <Droplet className="w-5 h-5 text-blue-500" />,
       unit: "g",
     },
     {
       label: "Fat",
-      value: format(fat),
+      value: format(fat_g_total || undefined),
       icon: <Flame className="w-5 h-5 text-yellow-500" />,
       unit: "g",
     },
     {
       label: "Carbs",
-      value: format(carbohydrates),
+      value: format(carbs_g_total || undefined),
       icon: <BarChart2 className="w-5 h-5 text-green-500" />,
       unit: "g",
     },
